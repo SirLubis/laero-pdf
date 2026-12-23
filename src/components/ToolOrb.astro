@@ -1,0 +1,155 @@
+---
+// Bola mengilap berisi ikon. Ukurannya diatur lewat --orb-size di tempat pemakaian.
+import type { ToolSlug } from '../data/tools';
+
+interface Props {
+  slug: ToolSlug | 'beranda';
+}
+
+const { slug } = Astro.props;
+---
+
+<span class:list={['orb', `orb-${slug}`]} aria-hidden="true">
+  <svg viewBox="0 0 48 48">
+    {
+      slug === 'beranda' && (
+        <Fragment>
+          <path class="front" d="M24 9 7 24h5v15h24V24h5z" />
+          <path class="fill" d="M20 39V28h8v11z" />
+        </Fragment>
+      )
+    }
+    {
+      slug === 'gabung' && (
+        <Fragment>
+          <path class="back" d="M8 9h13l5 5v17H8z" />
+          <path class="front" d="M22 17h13l5 5v17H22z" />
+          <path class="mark" d="M31 24v9M26.5 28.5h9" />
+        </Fragment>
+      )
+    }
+    {
+      slug === 'pisah' && (
+        <Fragment>
+          <path class="back" d="M7 12h12v25H7z" />
+          <path class="front" d="M27 8h10l5 5v20H27z" />
+          <path class="cut" d="M23 7v4M23 15v4M23 23v4M23 31v4M23 39v3" />
+        </Fragment>
+      )
+    }
+    {
+      slug === 'atur' && (
+        <Fragment>
+          <path class="front" d="M15 15h13l6 6v18H15z" />
+          <path class="mark" d="M20 27h9M20 32h9" />
+          <path class="arrow" d="M9 22a16 16 0 0 1 26-10" />
+          <path class="arrow" d="M36 5v8h-8" />
+        </Fragment>
+      )
+    }
+    {
+      slug === 'jpg-ke-pdf' && (
+        <Fragment>
+          <path class="front" d="M8 10h32v28H8z" />
+          <circle class="dot" cx="17" cy="18" r="3.5" />
+          <path class="fill" d="M11 35l9-11 6 7 5-5 6 9z" />
+        </Fragment>
+      )
+    }
+  </svg>
+</span>
+
+<style>
+  .orb {
+    --light: #8fdcff;
+    --main: #1c93dc;
+    --deep: #0a5fa8;
+
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--orb-size, 84px);
+    height: var(--orb-size, 84px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 108%, var(--light) 0%, var(--main) 46%, var(--deep) 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.55),
+      0 4px 10px rgb(5 70 120 / 0.32);
+  }
+
+  .orb-pisah {
+    --light: #ffd98a;
+    --main: #f58a12;
+    --deep: #b95400;
+  }
+
+  .orb-atur {
+    --light: #cdf27a;
+    --main: #4fae2b;
+    --deep: #1f7426;
+  }
+
+  .orb-jpg-ke-pdf {
+    --light: #8ff3e6;
+    --main: #12a7a2;
+    --deep: #066b72;
+  }
+
+  .orb-beranda {
+    --light: #ffc7ea;
+    --main: #e0559f;
+    --deep: #9c2468;
+  }
+
+  /* Kilau di bagian atas bola. */
+  .orb::after {
+    position: absolute;
+    top: 4%;
+    left: 14%;
+    width: 72%;
+    height: 44%;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.06));
+    content: '';
+  }
+
+  svg {
+    width: 71%;
+    height: 71%;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .front {
+    fill: #fff;
+  }
+
+  .back {
+    fill: rgb(255 255 255 / 0.6);
+  }
+
+  .mark {
+    stroke: var(--deep);
+    stroke-width: 2.6;
+  }
+
+  .cut {
+    stroke: #fff;
+    stroke-width: 2.6;
+  }
+
+  .arrow {
+    stroke: #fff;
+    stroke-width: 3;
+  }
+
+  .dot {
+    fill: #f58a12;
+  }
+
+  .fill {
+    fill: var(--deep);
+  }
+</style>

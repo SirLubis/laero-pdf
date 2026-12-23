@@ -11,7 +11,8 @@
   --focus: #05345c;
 
   /* Cahaya lembut di belakang teks yang berada langsung di atas pemandangan. */
-  --halo: 0 0 6px rgb(255 255 255 / 0.95), 0 0 16px rgb(255 255 255 / 0.85), 0 0 30px rgb(255 255 255 / 0.6);
+  --halo:
+    0 0 3px rgb(255 255 255 / 0.9), 0 0 6px rgb(255 255 255 / 0.95), 0 0 16px rgb(255 255 255 / 0.85), 0 0 30px rgb(255 255 255 / 0.6);
 
   --glass-blur: 12px;
   --radius-card: 22px;
@@ -51,6 +52,10 @@ p {
 
 a {
   color: inherit;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 :focus-visible {
@@ -115,6 +120,12 @@ a {
   cursor: pointer;
 }
 
+.btn-small {
+  min-height: 44px;
+  padding: 0.35rem 1.2rem;
+  font-size: 1rem;
+}
+
 .btn:hover {
   background: linear-gradient(180deg, #fff 0%, #c8edff 48%, #92d8fb 52%, #c0f3ff 100%);
 }
@@ -154,37 +165,17 @@ a {
   object-position: 60% 70%;
 }
 
-.bubble {
-  position: absolute;
-  left: var(--x);
-  bottom: calc(var(--size) * -1.2);
-  width: var(--size);
-  aspect-ratio: 1;
-  border: 1px solid rgb(255 255 255 / 0.75);
+/* Lampu hijau kecil penanda "aman". */
+.lamp {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.5em;
+  border: 1px solid #2f8c1c;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.95) 0 9%, transparent 22%),
-    radial-gradient(circle at 70% 80%, rgb(255 255 255 / 0.8) 0 4%, transparent 13%),
-    radial-gradient(
-      circle at 50% 50%,
-      transparent 54%,
-      rgb(170 255 236 / 0.34) 60%,
-      rgb(255 205 246 / 0.42) 66%,
-      rgb(255 255 255 / 0.75) 71%
-    );
-  animation: naik var(--time) linear var(--delay) infinite;
-}
-
-@keyframes naik {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(22px, -62vh, 0);
-  }
-  to {
-    transform: translate3d(-8px, -125vh, 0);
-  }
+  background: radial-gradient(circle at 38% 28%, #fff 0 12%, #a8f06a 34%, #3fae22 78%);
+  box-shadow: 0 0 6px rgb(120 230 70 / 0.9);
+  vertical-align: -0.06em;
 }
 
 /* HP: hiasan dikurangi supaya ringan. */
@@ -202,13 +193,16 @@ a {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-
-  .bubble:nth-of-type(n + 4) {
-    display: none;
-  }
 }
 
-/* Pengguna memilih "kurangi gerakan": semua diam, gelembung menetap di langit. */
+/* Tombol "Jeda animasi" ditekan. */
+:root[data-jeda] *,
+:root[data-jeda] *::before,
+:root[data-jeda] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Pengguna memilih "kurangi gerakan" di perangkatnya: semua diam. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -217,7 +211,7 @@ a {
     transition: none !important;
   }
 
-  .bubble {
-    bottom: var(--rest);
+  #jeda-animasi {
+    display: none;
   }
 }

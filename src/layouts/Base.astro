@@ -2,6 +2,9 @@
 // Kerangka yang dipakai semua halaman: kepala HTML, pemandangan, dan nama situs.
 import latarLebar from '../assets/latar-lebar.webp';
 import latarTinggi from '../assets/latar-tinggi.webp';
+import Decor from '../components/Decor.astro';
+import ToolOrb from '../components/ToolOrb.astro';
+import { ready, type ToolSlug } from '../data/tools';
 import '../styles/theme.css';
 import { pageUrl } from '../lib/url';
 
@@ -27,14 +30,24 @@ const csp = [
   "form-action 'none'",
 ].join('; ');
 
-const bubbles = [
-  { x: '6%', size: '74px', time: '34s', delay: '-6s', rest: '30%' },
-  { x: '47%', size: '38px', time: '27s', delay: '-15s', rest: '82%' },
-  { x: '90%', size: '56px', time: '38s', delay: '-22s', rest: '46%' },
-  { x: '24%', size: '26px', time: '24s', delay: '-3s', rest: '88%' },
-  { x: '66%', size: '94px', time: '44s', delay: '-34s', rest: '8%' },
-  { x: '78%', size: '22px', time: '22s', delay: '-11s', rest: '90%' },
+// Menu di atas. Nama pendek supaya muat di HP.
+const menu: { slug: ToolSlug | 'beranda'; label: string }[] = [
+  { slug: 'beranda', label: 'Beranda' },
+  { slug: 'gabung', label: 'Gabung' },
+  { slug: 'pisah', label: 'Pisah' },
+  { slug: 'atur', label: 'Atur' },
+  { slug: 'jpg-ke-pdf', label: 'JPG ke PDF' },
 ];
+const tabs = menu.map(({ slug, label }) => {
+  const href = pageUrl(base, slug === 'beranda' ? '' : slug);
+  return {
+    slug,
+    label,
+    href,
+    open: slug === 'beranda' || ready.includes(slug),
+    here: Astro.url.pathname.replace(/\/?$/, '/') === href,
+  };
+});
 ---
 
 <!doctype html>
@@ -57,32 +70,78 @@ const bubbles = [
         <source media="(max-aspect-ratio: 4/5)" srcset={latarTinggi.src} />
         <img class="scene-photo" src={latarLebar.src} alt="" width="1920" height="1080" fetchpriority="high" />
       </picture>
-      {
-        bubbles.map((b) => (
-          <span
-            class="bubble"
-            style={`--x:${b.x};--size:${b.size};--time:${b.time};--delay:${b.delay};--rest:${b.rest}`}
-          />
-        ))
-      }
+      <Decor />
     </div>
 
     <header class="wrap site-head">
-      <a href={home} class="brand">
-        <img src={`${home}favicon.svg`} alt="" width="36" height="36" />
-        NamaSementara
-      </a>
+      <div class="glass bar">
+        <a href={home} class="brand">
+          <img src={`${home}favicon.svg`} alt="" width="36" height="36" />
+          NamaSementara
+        </a>
+        <nav aria-label="Menu utama">
+          <ul class="tabs">
+            {
+              tabs.map((t) => (
+                <li>
+                  {t.open ? (
+                    <a class="tab" href={t.href} aria-current={t.here ? 'page' : undefined}>
+                      <ToolOrb slug={t.slug} />
+                      {t.label}
+                    </a>
+                  ) : (
+                    <span class="tab tab-soon">
+                      <ToolOrb slug={t.slug} />
+                      {t.label}
+                    </span>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
     </header>
 
     <main class="wrap">
       <slot />
     </main>
+
+    <footer class="wrap site-foot">
+      <div class="glass bar">
+        <p><span class="lamp" aria-hidden="true"></span>File diproses di perangkatmu, bukan di server.</p>
+        <button class="btn btn-small" id="jeda-animasi" type="button" hidden>Jeda animasi</button>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/animasi';
+    </script>
   </body>
 </html>
 
 <style>
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
   .site-head {
-    padding-block: 1.25rem 0;
+    padding-top: 0.9rem;
+  }
+
+  .site-foot {
+    padding-bottom: 1rem;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1.25rem;
+    padding: 0.45rem 0.7rem 0.45rem 1rem;
+    border-radius: 999px;
   }
 
   .brand {
@@ -96,7 +155,99 @@ const bubbles = [
     text-decoration: none;
   }
 
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tab {
+    --orb-size: 28px;
+
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.2rem 0.95rem 0.2rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 1rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a.tab:hover {
+    background: rgb(255 255 255 / 0.6);
+  }
+
+  .tab[aria-current='page'] {
+    border-color: #7fc4ea;
+    background: linear-gradient(180deg, #fff 0%, #d8f2ff 48%, #b2e2fb 52%, #dcf8ff 100%);
+    box-shadow: inset 0 1px 0 #fff;
+    font-weight: 600;
+  }
+
+  .tab-soon {
+    color: var(--ink-soft);
+  }
+
+  .tab-soon :global(.orb) {
+    filter: saturate(0.45);
+    opacity: 0.75;
+  }
+
   main {
-    padding-block: 1.5rem 3rem;
+    flex: 1;
+    padding-block: 1.1rem 1.25rem;
+  }
+
+  .site-foot p {
+    font-size: 1rem;
+  }
+
+  @media (max-width: 899px) {
+    .bar {
+      border-radius: var(--radius-card);
+    }
+
+    .site-head .bar {
+      justify-content: center;
+      padding-inline: 0.5rem;
+    }
+
+    .tab {
+      --orb-size: 32px;
+
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.35rem 0.6rem;
+      border-radius: 14px;
+      font-size: 0.8125rem;
+      line-height: 1.2;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .site-head nav,
+    .tabs {
+      width: 100%;
+    }
+
+    .tabs {
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    .tab {
+      padding-inline: 0.3rem;
+    }
+
+    .site-foot .bar {
+      justify-content: center;
+      padding: 0.7rem 1rem;
+      text-align: center;
+    }
   }
 </style>

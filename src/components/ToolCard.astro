@@ -1,7 +1,8 @@
 ---
-// Satu kartu alat di beranda. Ikonnya digambar sendiri, tiap alat punya warna bola sendiri.
+// Satu kartu alat di beranda.
 import type { Tool } from '../data/tools';
 import { pageUrl } from '../lib/url';
+import ToolOrb from './ToolOrb.astro';
 
 interface Props {
   tool: Tool;
@@ -14,161 +15,71 @@ const Tag = ready ? 'a' : 'div';
 const href = ready ? pageUrl(import.meta.env.BASE_URL, tool.slug) : undefined;
 ---
 
-<Tag class:list={['glass', 'card', `card-${tool.slug}`]} href={href}>
-  <span class="orb" aria-hidden="true">
-    <svg viewBox="0 0 48 48" width="60" height="60">
-      {
-        tool.slug === 'gabung' && (
-          <Fragment>
-            <path class="back" d="M8 9h13l5 5v17H8z" />
-            <path class="front" d="M22 17h13l5 5v17H22z" />
-            <path class="mark" d="M31 24v9M26.5 28.5h9" />
-          </Fragment>
-        )
-      }
-      {
-        tool.slug === 'pisah' && (
-          <Fragment>
-            <path class="back" d="M7 12h12v25H7z" />
-            <path class="front" d="M27 8h10l5 5v20H27z" />
-            <path class="mark" d="M23 7v4M23 15v4M23 23v4M23 31v4M23 39v3" />
-          </Fragment>
-        )
-      }
-      {
-        tool.slug === 'atur' && (
-          <Fragment>
-            <path class="front" d="M15 15h13l6 6v18H15z" />
-            <path class="mark" d="M20 27h9M20 32h9" />
-            <path class="arrow" d="M9 22a16 16 0 0 1 26-10" />
-            <path class="arrow" d="M36 5v8h-8" />
-          </Fragment>
-        )
-      }
-      {
-        tool.slug === 'jpg-ke-pdf' && (
-          <Fragment>
-            <path class="front" d="M8 10h32v28H8z" />
-            <circle class="dot" cx="17" cy="18" r="3.5" />
-            <path class="fill" d="M11 35l9-11 6 7 5-5 6 9z" />
-          </Fragment>
-        )
-      }
-    </svg>
-  </span>
+<Tag class:list={['card', `card-${tool.slug}`]} href={href}>
+  <ToolOrb slug={tool.slug} />
   <span class="text">
     <span class="title">{tool.title}</span>
     <span class="desc">{tool.description}</span>
-    {!ready && <span class="soon">Segera hadir</span>}
+    <span class:list={['go', { soon: !ready }]}>{ready ? 'Buka' : 'Segera hadir'}</span>
   </span>
 </Tag>
 
 <style>
   .card {
-    --orb-light: #8fdcff;
-    --orb: #1c93dc;
-    --orb-deep: #0a5fa8;
+    --tint: #bfe9ff;
 
     display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    align-items: center;
+    gap: 1.1rem;
     height: 100%;
-    padding: 1.5rem 1.35rem 1.4rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #fff;
+    border-radius: 18px;
+    background: linear-gradient(
+      180deg,
+      #fff 0%,
+      color-mix(in srgb, var(--tint) 38%, #fff) 48%,
+      color-mix(in srgb, var(--tint) 72%, #fff) 52%,
+      color-mix(in srgb, var(--tint) 30%, #fff) 100%
+    );
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.7),
+      0 5px 14px rgb(5 60 90 / 0.24);
     text-decoration: none;
   }
 
   .card-pisah {
-    --orb-light: #ffd98a;
-    --orb: #f58a12;
-    --orb-deep: #b95400;
+    --tint: #ffe0ad;
   }
 
   .card-atur {
-    --orb-light: #cdf27a;
-    --orb: #4fae2b;
-    --orb-deep: #1f7426;
+    --tint: #d4f3a6;
   }
 
   .card-jpg-ke-pdf {
-    --orb-light: #8ff3e6;
-    --orb: #12a7a2;
-    --orb-deep: #066b72;
+    --tint: #b4f2ea;
   }
 
   a.card {
-    transition: transform 160ms ease-out;
+    transition:
+      transform 160ms ease-out,
+      box-shadow 160ms ease-out;
   }
 
   a.card:hover {
-    transform: translateY(-4px);
-  }
-
-  .orb {
-    position: relative;
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 108%, var(--orb-light) 0%, var(--orb) 46%, var(--orb-deep) 100%);
     box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.55),
-      0 6px 14px rgb(5 70 120 / 0.32);
-  }
-
-  /* Kilau di bagian atas bola. */
-  .orb::after {
-    position: absolute;
-    top: 4%;
-    left: 14%;
-    width: 72%;
-    height: 44%;
-    border-radius: 50%;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.06));
-    content: '';
-  }
-
-  .orb svg {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .front {
-    fill: #fff;
-  }
-
-  .back {
-    fill: rgb(255 255 255 / 0.6);
-  }
-
-  .mark {
-    stroke: var(--orb-deep);
-    stroke-width: 2.6;
-  }
-
-  .card-pisah .mark {
-    stroke: #fff;
-  }
-
-  .arrow {
-    stroke: #fff;
-    stroke-width: 3;
-  }
-
-  .dot {
-    fill: #f58a12;
-  }
-
-  .fill {
-    fill: var(--orb-deep);
+      inset 0 0 0 1px #fff,
+      0 0 0 4px rgb(255 255 255 / 0.65),
+      0 12px 22px rgb(5 60 90 / 0.3);
+    transform: translateY(-3px);
   }
 
   .text {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    align-items: flex-start;
+    gap: 0.2rem;
+    min-width: 0;
   }
 
   .title {
@@ -180,34 +91,32 @@ const href = ready ? pageUrl(import.meta.env.BASE_URL, tool.slug) : undefined;
   .desc {
     color: var(--ink-soft);
     font-size: 1rem;
-    line-height: 1.4;
+    line-height: 1.35;
+  }
+
+  .go {
+    margin-top: 0.35rem;
+    padding: 0.1rem 1rem;
+    border: 1px solid #2787c4;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f2fbff 0%, #b5e4fc 48%, #7fcdf6 52%, #a9ecff 100%);
+    font-size: 0.9375rem;
+    font-weight: 600;
   }
 
   .soon {
-    align-self: flex-start;
-    margin-top: 0.4rem;
-    padding: 0.1rem 0.7rem;
-    border-radius: 999px;
-    background: #fff;
+    border-color: rgb(27 74 112 / 0.35);
+    background: rgb(255 255 255 / 0.85);
     color: var(--ink-soft);
-    font-size: 0.875rem;
+    font-weight: 400;
   }
 
   @media (max-width: 639px) {
     .card {
-      flex-direction: row;
-      align-items: center;
-      padding: 0.9rem 1rem;
-    }
+      --orb-size: 68px;
 
-    .orb {
-      width: 64px;
-      height: 64px;
-    }
-
-    .orb svg {
-      width: 46px;
-      height: 46px;
+      gap: 0.9rem;
+      padding: 0.85rem 0.9rem;
     }
   }
 </style>

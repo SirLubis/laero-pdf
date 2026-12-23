@@ -1,0 +1,59 @@
+---
+interface Props {
+  blue?: boolean;
+}
+
+const { blue = false } = Astro.props;
+const wing = blue ? 'kupu-biru' : 'kupu-jingga';
+const [light, main, edge] = blue ? ['#c8f4ff', '#39b4ee', '#0b5c9c'] : ['#fff0a8', '#ff9d2b', '#a94b08'];
+---
+
+<svg class="butterfly" viewBox="0 0 80 64" aria-hidden="true">
+  <defs>
+    <radialGradient id={wing} cx=".7" cy=".5" r=".8">
+      <stop offset="0" stop-color={light}></stop>
+      <stop offset=".6" stop-color={main}></stop>
+      <stop offset="1" stop-color={edge}></stop>
+    </radialGradient>
+  </defs>
+  {
+    ['kiri', 'kanan'].map((side) => (
+      <g transform={side === 'kanan' ? 'translate(80 0) scale(-1 1)' : undefined}>
+        <g class="wing">
+          <path
+            d="M39 30C34 10 18 2 7 6S4 32 39 34ZM39 34C22 34 12 42 16 52s20 6 23-14Z"
+            fill={`url(#${wing})`}
+            stroke={edge}
+            stroke-width="1.5"
+          />
+          <circle cx="15" cy="15" r="3.2" fill="#fff" opacity=".85" />
+          <circle cx="22" cy="48" r="2.4" fill="#fff" opacity=".85" />
+        </g>
+      </g>
+    ))
+  }
+  <ellipse cx="40" cy="35" rx="2.4" ry="13" fill="#3a2a1c"></ellipse>
+  <path d="M40 23q-3-9-9-12M40 23q3-9 9-12" stroke="#3a2a1c" stroke-width="1.3" stroke-linecap="round" fill="none"></path>
+</svg>
+
+<style>
+  .butterfly {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 3px 3px rgb(5 60 90 / 0.3));
+  }
+
+  .wing {
+    transform-origin: 40px 34px;
+    animation: kepak 900ms ease-in-out infinite alternate;
+  }
+
+  @keyframes kepak {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0.42);
+    }
+  }
+</style>
