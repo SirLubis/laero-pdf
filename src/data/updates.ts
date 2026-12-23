@@ -6,6 +6,6 @@ export interface Update {
 
 /** Kabar di beranda, yang terbaru di atas. Isi hanya dengan perubahan yang benar-benar terjadi. */
 export const updates: Update[] = [
-  { date: '2026-12-24', text: 'Tampilan situs diganti ke gaya web tahun 2000-an, lengkap dengan maskot.' },
+  { date: '2026-12-24', text: 'Tampilan situs diganti ke gaya web akhir tahun 2000-an.' },
   { date: '2026-12-23', text: 'Situs mulai dibuat. Beranda jadi lebih dulu, alat-alatnya menyusul satu per satu.' },
 ];

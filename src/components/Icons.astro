@@ -35,13 +35,13 @@ const icons: Record<string, string> = {
     shadow +
     `<g transform="translate(28 5) rotate(7 12 16) scale(1.32)">${sheet('<path d="M2 10.5h20v8.5H2z" fill="url(#g-merah)" stroke="#7d1208" stroke-width=".6"/><text x="12" y="17.2" text-anchor="middle" font-size="7" font-weight="700" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">PDF</text>')}</g>` +
     '<g transform="translate(0 4) rotate(-9 22 42) translate(2 5) scale(.92)"><path d="M3 29h36v26H3z" fill="#fff" stroke="#7f97ae" stroke-width=".8"/><path d="M6 32h30v20H6z" fill="url(#g-langit)"/><circle cx="13" cy="37.5" r="2.8" fill="#ffd84a"/><path d="M6 52v-6l8-7 7 6 6-4 9 7v4z" fill="url(#g-hijau)"/><path d="M6 32h30v7Q20 38 6 45z" fill="#fff" opacity=".35"/></g>',
-  // Tanda situs: lembar kertas berdaun, sama dengan maskotnya.
+  // Tanda situs: bola kaca biru berisi satu lembar. Sama dengan public/favicon.svg.
   situs:
-    shadow +
-    `<g transform="translate(15 13) rotate(-5 15 20) scale(1.36)">${sheet('<path d="M4 7h9" stroke="#e2402b" stroke-width="2.6"/>' + lines)}</g>` +
-    '<path d="M27 16q-1-6 2-10" stroke="#2f7d0c" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
-    '<path d="M28 11C27 2 35-1 47 2c-1 9-9 14-19 9z" fill="url(#g-hijau)" stroke="#1d4f08" stroke-width="1" stroke-linejoin="round"/>' +
-    '<path d="M30 10q6-5 13-6.5" stroke="#f2ffc8" stroke-width="1.2" stroke-linecap="round" fill="none"/>',
+    '<ellipse cx="32" cy="61" rx="20" ry="3" fill="url(#g-bayang)"/>' +
+    '<circle cx="32" cy="31" r="29" fill="url(#g-bola)" stroke="#084a86" stroke-width="1"/>' +
+    '<path d="M22 16h13l8 8v22H22z" fill="#fff"/><path d="M35 16l8 8h-8z" fill="#8fcdf0"/>' +
+    '<path d="M27 31h11M27 37h11" stroke="#1c93dc" stroke-width="3" stroke-linecap="round"/>' +
+    '<ellipse cx="32" cy="16" rx="21" ry="12" fill="url(#g-kilau)"/>',
   // Rumah.
   rumah:
     shadow +
@@ -101,6 +101,15 @@ const icons: Record<string, string> = {
       <stop offset="0" stop-color="#fff0ae"></stop>
       <stop offset=".5" stop-color="#ffd35c"></stop>
       <stop offset="1" stop-color="#eda92c"></stop>
+    </linearGradient>
+    <radialGradient id="g-bola" cx=".5" cy="1.05" r="1">
+      <stop offset="0" stop-color="#b9f0ff"></stop>
+      <stop offset=".5" stop-color="#1c93dc"></stop>
+      <stop offset="1" stop-color="#0a5fa8"></stop>
+    </radialGradient>
+    <linearGradient id="g-kilau" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"></stop>
+      <stop offset="1" stop-color="#fff" stop-opacity=".05"></stop>
     </linearGradient>
     <linearGradient id="g-jingga" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffd9a0"></stop>
