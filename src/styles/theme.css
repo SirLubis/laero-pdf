@@ -8,7 +8,7 @@
 
   --wallpaper: url('../assets/latar.webp');
   /* Kilap khas Aero: terang di atas, patah tajam di tengah, lalu terang lagi di bawah. */
-  --gloss-blue: linear-gradient(180deg, #4a97cd 0%, #2172b2 46%, #1262a6 52%, #2a8ccd 100%);
+  --gloss-blue: linear-gradient(180deg, #3f8cc4 0%, #1f6fb0 34%, #1262a6 50%, #2079ba 100%);
   --gloss-white: linear-gradient(180deg, #fff 0%, #f0f8fd 48%, #dceef9 52%, #edf8fe 100%);
   --gloss-hover: linear-gradient(180deg, #f6fdff 0%, #d5effc 48%, #b2e0f8 52%, #cdf0ff 100%);
 

@@ -1,5 +1,5 @@
 ---
-// Kerangka yang dipakai semua halaman: latar cahaya, kepala situs, menu samping, dan kaki situs.
+// Kerangka yang dipakai semua halaman: latar, kepala situs, menu samping, dan kaki situs.
 import latar from '../assets/latar.webp';
 import Icon from '../components/Icon.astro';
 import Icons from '../components/Icons.astro';
@@ -74,7 +74,10 @@ const csp = [
         </div>
         <main id="isi" tabindex="-1">
           <slot />
-          <footer>Terakhir diperbarui {dateText(updates[0].date)}</footer>
+          <footer>
+            <span>Foto latar: Zulfugar Karimov dan zhao sky di Unsplash</span>
+            <span>Terakhir diperbarui {dateText(updates[0].date)}</span>
+          </footer>
         </main>
       </div>
     </div>
@@ -97,7 +100,7 @@ const csp = [
     translate: 0 0;
   }
 
-  /* Latar buatan sendiri, lihat scripts/latar.mjs. */
+  /* Disusun dari dua foto, lihat scripts/latar.mjs dan docs/kredit-foto.md. */
   .wallpaper {
     position: fixed;
     inset: 0;
@@ -185,10 +188,16 @@ const csp = [
   }
 
   footer {
-    padding: 0.2rem 0.4rem;
-    color: #123a5c;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 1.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgb(74 140 190 / 0.6);
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.78);
+    color: #17405f;
     font-size: 1rem;
-    text-align: right;
   }
 
   @media (min-width: 1000px) and (min-height: 600px) {
@@ -218,6 +227,13 @@ const csp = [
       max-height: calc(100vh - var(--head) - 1.5rem);
       overflow-y: auto;
       scrollbar-width: thin;
+    }
+  }
+
+  /* Layar tegak: geser latarnya supaya awan dan gedung tetap kelihatan. */
+  @media (max-aspect-ratio: 4/5) {
+    .wallpaper {
+      background-position-x: 38%;
     }
   }
 
