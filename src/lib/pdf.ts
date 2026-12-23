@@ -1,0 +1,39 @@
+import { EncryptedPDFError, PDFDocument } from '@cantoo/pdf-lib';
+
+/** Alasan sebuah PDF tidak bisa diolah. */
+export type PdfProblem = 'terkunci' | 'rusak';
+
+export class PdfError extends Error {
+  constructor(readonly kind: PdfProblem) {
+    super(`PDF ${kind}`);
+    this.name = 'PdfError';
+  }
+}
+
+/** Membuka PDF. File terkunci dan file rusak ditolak dengan PdfError. */
+export async function loadPdf(bytes: Uint8Array): Promise<PDFDocument> {
+  try {
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    // Sebagian file rusak baru ketahuan saat daftar halamannya dibaca.
+    if (doc.getPages().length === 0) throw new PdfError('rusak');
+    return doc;
+  } catch (error) {
+    if (error instanceof PdfError) throw error;
+    throw new PdfError(error instanceof EncryptedPDFError ? 'terkunci' : 'rusak');
+  }
+}
+
+/** Menyatukan semua halaman, sesuai urutan file yang diberikan. */
+export async function mergePdfs(files: Uint8Array[]): Promise<Uint8Array> {
+  const merged = await PDFDocument.create();
+  for (const bytes of files) {
+    const doc = await loadPdf(bytes);
+    for (const page of await merged.copyPages(doc, doc.getPageIndices())) merged.addPage(page);
+  }
+  return merged.save();
+}
+
+/** Isian formulir bisa hilang saat halaman disalin, jadi pengguna perlu diberi tahu. */
+export function hasForm(doc: PDFDocument): boolean {
+  return (doc.catalog.getAcroForm()?.getAllFields().length ?? 0) > 0;
+}

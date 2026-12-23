@@ -1,0 +1,280 @@
+---
+import DropZone from '../components/DropZone.astro';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+
+const home = pageUrl(import.meta.env.BASE_URL, '');
+---
+
+<Base title="Gabung PDF - NamaSementara" page="gabung">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="gabung" size={32} />Gabung PDF</h1>
+      <p class="intro"><a href={home}>← Beranda</a> <span>Satukan beberapa PDF jadi satu file, urutannya kamu yang atur.</span></p>
+
+      <DropZone accept=".pdf,application/pdf" label="Seret file PDF ke sini" button="Pilih file PDF" multiple />
+
+      <div class="panel" id="kerja" hidden>
+        <ol id="daftar"></ol>
+        <p class="warning" id="besar" hidden>Total filenya lebih dari 100 MB. Kamu tetap bisa lanjut, tapi prosesnya bisa lambat, terutama di HP.</p>
+        <div class="finish">
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="gabungkan" disabled>Gabungkan</button>
+        </div>
+      </div>
+
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+      <div role="status">
+        <div class="done" id="selesai" hidden>
+          <Icon name="unduh" size={72} />
+          <p id="hasil"></p>
+          <button class="btn" type="button" id="unduh-lagi">Unduh lagi</button>
+        </div>
+      </div>
+      <p class="hidden" id="pengumuman" role="status"></p>
+
+      <template id="baris">
+        <li>
+          <span class="grip" data-gagang aria-hidden="true"></span>
+          <Icon name="berkas" size={48} />
+          <span class="text">
+            <span class="name" data-nama></span>
+            <span class="info" data-info></span>
+            <span class="note" data-catatan></span>
+          </span>
+          <span class="actions">
+            <button type="button" data-naik><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3l6 8H2z"></path></svg></button>
+            <button type="button" data-turun><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13L2 5h12z"></path></svg></button>
+            <button type="button" class="remove" data-hapus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5l2-2 3 3 3-3 2 2-3 3 3 3-2 2-3-3-3 3-2-2 3-3z"></path></svg></button>
+          </span>
+        </li>
+      </template>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/gabung';
+</script>
+
+<style>
+  .intro {
+    margin: 0.8rem 0;
+  }
+
+  .intro a {
+    margin-right: 0.8rem;
+  }
+
+  .panel {
+    margin-top: 0.9rem;
+  }
+
+  ol {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: file;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1.6rem auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #8fc1e2;
+    border-radius: 8px;
+    background: var(--gloss-white);
+    counter-increment: file;
+    /* Jangan berhenti di balik kepala situs saat ikut tergulir. */
+    scroll-margin: calc(var(--head) + 1rem) 0 1rem;
+  }
+
+  li::before {
+    order: -1;
+    color: var(--link);
+    font-size: 1.25rem;
+    text-align: center;
+    content: counter(file);
+  }
+
+  li:global(.dragged) {
+    border-color: #0a59a3;
+    background: var(--gloss-hover);
+    box-shadow: 0 0 14px rgb(60 190 255 / 0.95);
+  }
+
+  li:global(.bad) {
+    border-color: #d08a80;
+    background: #fff3f1;
+  }
+
+  li:global(.bad) :global(.icon) {
+    opacity: 0.45;
+    filter: grayscale(1);
+  }
+
+  .grip {
+    order: -2;
+    width: 22px;
+    height: 44px;
+    background: radial-gradient(circle, #5b86a8 2px, transparent 2.6px) center / 9px 9px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  li:global(.dragged) .grip {
+    cursor: grabbing;
+  }
+
+  .text > span {
+    display: block;
+  }
+
+  .name {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .info {
+    font-size: 1rem;
+  }
+
+  .note:empty {
+    display: none;
+  }
+
+  .note {
+    color: #7a4a00;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  li:global(.bad) .note {
+    color: #a11a0c;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .actions button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #083f74;
+    border-radius: 8px;
+    background: var(--gloss-blue);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 0 0 1px rgb(255 255 255 / 0.4);
+    cursor: pointer;
+  }
+
+  .actions button:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 0 0 1px rgb(255 255 255 / 0.4),
+      0 0 10px rgb(80 210 255 / 0.95);
+  }
+
+  .actions .remove {
+    border-color: #7d1208;
+    background:
+      radial-gradient(75% 44% at 50% 118%, rgb(255 190 150 / 0.95), transparent),
+      linear-gradient(180deg, rgb(255 255 255 / 0.75) 0%, rgb(255 255 255 / 0.18) 20%, rgb(255 255 255 / 0.07) 47%, transparent 48%),
+      linear-gradient(180deg, #d8402f 0%, #c02617 47%, #a51204 48%, #c42a1a 100%);
+  }
+
+  .actions [aria-disabled='true'] {
+    border-color: #93a5b4;
+    background: #e6ecf1;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .actions svg {
+    width: 18px;
+    height: 18px;
+    fill: #fff;
+  }
+
+  .actions [aria-disabled='true'] svg {
+    fill: #7b8d9b;
+  }
+
+  .finish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.2rem;
+    margin-top: 0.9rem;
+  }
+
+  .warning,
+  .error,
+  .done {
+    margin-top: 0.9rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid #d9a520;
+    border-radius: 8px;
+    background: #fff8dc;
+  }
+
+  .error {
+    border-color: #d08a80;
+    background: #fff3f1;
+    color: #a11a0c;
+  }
+
+  .done {
+    scroll-margin-bottom: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.2rem;
+    border-color: #7fb84e;
+    background: linear-gradient(180deg, #fbfff4, #e4f6cd);
+  }
+
+  .done p {
+    flex: 1 1 16rem;
+  }
+
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 559px) {
+    li {
+      grid-template-columns: 1.4rem auto minmax(0, 1fr);
+    }
+
+    /* Di HP urutannya diatur lewat tombol. */
+    .grip {
+      display: none;
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      justify-content: flex-end;
+    }
+
+    .finish .btn {
+      width: 100%;
+    }
+  }
+</style>

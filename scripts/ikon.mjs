@@ -340,6 +340,14 @@ const icons = {
       thing(puff(box2(w, h, 0.04), 0.03, 0.03), photo, { at: [-0.32, -0.42, 0.55], turn: [-10, 14, 8], glow: 0.05 }),
     ];
   },
+  async berkas() {
+    const pdf = await skin(
+      page(`${text([[52, 140], [80, 120]])}<rect x="0" y="130" width="300" height="130" fill="url(#m)"/><text x="150" y="226" text-anchor="middle" font-size="92" font-weight="700" fill="#fff" font-family="Segoe UI, Arial, sans-serif">PDF</text>${text([[292, 232], [320, 180]])}`),
+      W,
+      H,
+    );
+    return [paper(pdf, { turn: [-6, 12, 4] })];
+  },
   async rumah() {
     const wall = await skin(
       '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="280"><rect width="400" height="280" fill="#fff4d2"/><rect x="60" y="92" width="96" height="88" fill="#fff"/><rect x="70" y="102" width="76" height="68" fill="#5cc4ff"/><path d="M70 170l76-68v68z" fill="#1d86d8"/><path d="M106 100h5v72h-5zM68 134h80v5H68z" fill="#fff"/><rect x="226" y="82" width="104" height="198" fill="#8a4311"/><rect x="236" y="92" width="84" height="188" fill="#c86a1c"/><circle cx="306" cy="190" r="9" fill="#ffe27a"/></svg>',
