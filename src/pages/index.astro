@@ -384,7 +384,38 @@ const questions = [
     }
   }
 
+  @media (max-width: 767px) {
+    .banner {
+      --tinggi: 170px;
+      min-height: 0;
+      /* Pemandangannya di bawah tulisan, tidak di belakangnya. */
+      padding: 1.3rem 1.1rem calc(var(--tinggi) - 1.2rem);
+      background:
+        linear-gradient(180deg, rgb(3 82 160) calc(100% - var(--tinggi) + 2px), rgb(3 82 160 / 0) calc(100% - var(--tinggi) + 2.8rem)),
+        url('../assets/spanduk.webp') right bottom / auto var(--tinggi) no-repeat;
+    }
+
+    .tool {
+      gap: 0.6rem;
+      padding-inline: 0.7rem;
+    }
+
+    .tool > :global(.icon) {
+      width: 76px;
+      height: 76px;
+    }
+  }
+
   @media (max-width: 559px) {
+    .banner {
+      --tinggi: 140px;
+    }
+
+    .tool > :global(.icon) {
+      width: 104px;
+      height: 104px;
+    }
+
     .tools {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -392,15 +423,6 @@ const questions = [
     .tool {
       min-height: 100px;
       padding-inline: 0.7rem;
-    }
-
-    .banner {
-      min-height: 0;
-      /* Pemandangannya di bawah tulisan, tidak di belakangnya. */
-      padding: 1.3rem 1.1rem 7.6rem;
-      background:
-        linear-gradient(180deg, rgb(3 82 160) calc(100% - 8.6rem), rgb(3 82 160 / 0) calc(100% - 6rem)),
-        url('../assets/spanduk.webp') right bottom / auto 140px no-repeat;
     }
 
     .banner p {
