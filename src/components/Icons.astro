@@ -1,0 +1,117 @@
+---
+// Semua ikon situs, digambar sendiri. Ditaruh sekali di tiap halaman lalu dipakai lewat Icon.astro.
+const lines = '<path d="M4 13h14M4 17h16M4 21h16M4 25h10" stroke="#9db4ca" stroke-width="1.5"/>';
+const sheet = (inside = lines) =>
+  `<path d="M0 0h17l7 7v24H0z" fill="url(#g-kertas)" stroke="#7f97ae" stroke-width=".8"/>${inside}` +
+  `<path d="M17 0v7h7z" fill="url(#g-lipat)" stroke="#7f97ae" stroke-width=".8" stroke-linejoin="round"/>`;
+const shadow = '<ellipse cx="32" cy="57" rx="25" ry="4.5" fill="url(#g-bayang)"/>';
+
+const icons: Record<string, string> = {
+  // Dua lembar bertumpuk dan tanda tambah.
+  gabung:
+    shadow +
+    `<g transform="translate(5 12) rotate(-9 12 16) scale(1.16)">${sheet()}</g>` +
+    `<g transform="translate(28 10) rotate(8 12 16) scale(1.16)">${sheet()}</g>` +
+    '<circle cx="33" cy="47" r="11.5" fill="url(#g-hijau)" stroke="#2c6d12" stroke-width="1"/>' +
+    '<path d="M33 40.5v13M26.5 47h13" stroke="#fff" stroke-width="3.6"/>' +
+    '<ellipse cx="33" cy="41.5" rx="8" ry="4.5" fill="#fff" opacity=".45"/>',
+  // Satu lembar keluar dari tumpukan.
+  pisah:
+    shadow +
+    `<g transform="translate(6 8) scale(1.2)">${sheet('')}</g>` +
+    `<g transform="translate(3 13) scale(1.2)">${sheet()}</g>` +
+    `<g transform="translate(35 11) rotate(9 12 16) scale(1.08)">${sheet()}</g>` +
+    '<path d="M20 43h15v-6.5l14 11-14 11V52H20z" fill="url(#g-biru)" stroke="#0b4a86" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M21.5 44.5h15v-5l8.5 6.7q-12 .4-23.5 2.3z" fill="#fff" opacity=".42"/>',
+  // Lembar dengan panah memutar.
+  atur:
+    shadow +
+    `<g transform="translate(17 8) rotate(-6 14 18) scale(1.34)">${sheet()}</g>` +
+    '<g fill="none" stroke-linejoin="round"><path d="M12 36a20 20 0 0 0 34 13" stroke="#0b4a86" stroke-width="7.5"/><path d="M12 36a20 20 0 0 0 34 13" stroke="url(#g-biru)" stroke-width="5.5"/></g>' +
+    '<path d="M39 42.5l15-2.5-3 15z" fill="url(#g-biru)" stroke="#0b4a86" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M13.5 37a18.5 18.5 0 0 0 12 13" stroke="#fff" stroke-width="1.6" opacity=".7" fill="none"/>',
+  // Foto cetak di depan lembar PDF.
+  'jpg-ke-pdf':
+    shadow +
+    `<g transform="translate(28 5) rotate(7 12 16) scale(1.32)">${sheet('<path d="M2 10.5h20v8.5H2z" fill="url(#g-merah)" stroke="#7d1208" stroke-width=".6"/><text x="12" y="17.2" text-anchor="middle" font-size="7" font-weight="700" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">PDF</text>')}</g>` +
+    '<g transform="translate(0 4) rotate(-9 22 42) translate(2 5) scale(.92)"><path d="M3 29h36v26H3z" fill="#fff" stroke="#7f97ae" stroke-width=".8"/><path d="M6 32h30v20H6z" fill="url(#g-langit)"/><circle cx="13" cy="37.5" r="2.8" fill="#ffd84a"/><path d="M6 52v-6l8-7 7 6 6-4 9 7v4z" fill="url(#g-hijau)"/><path d="M6 32h30v7Q20 38 6 45z" fill="#fff" opacity=".35"/></g>',
+  // Tanda situs: satu lembar yang utuh.
+  situs: shadow + `<g transform="translate(15 7) rotate(-5 15 20) scale(1.5)">${sheet('<path d="M4 7h9" stroke="#f29a1f" stroke-width="2.6"/>' + lines)}</g>`,
+  // Folder berisi lembar PDF.
+  folder:
+    shadow +
+    '<path d="M8 14h17l5 6h25v33H8z" fill="#d9992b" stroke="#8a5a10" stroke-width="1" stroke-linejoin="round"/>' +
+    `<g transform="translate(20 6) rotate(5 12 16) scale(1.1)">${sheet()}</g>` +
+    '<path d="M4 27h50l6 28H10z" fill="url(#g-kuning)" stroke="#8a5a10" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M5.5 28.2h47.6l2.6 12Q30 36 8 42z" fill="#fff" opacity=".42"/>',
+  // Keranjang kaca yang kosong.
+  sampah:
+    shadow +
+    '<path d="M13 16h38l-5 41H18z" fill="url(#g-kaca)" stroke="#5f87a6" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M22 20l2.5 33M32 20v33M42 20l-2.5 33" stroke="#fff" stroke-width="2.2" opacity=".75" fill="none"/>' +
+    '<ellipse cx="32" cy="16" rx="21" ry="5.5" fill="#eaf6fd" stroke="#5f87a6" stroke-width="1.2"/>' +
+    '<ellipse cx="32" cy="16.5" rx="17" ry="3.5" fill="#7fa6c2" opacity=".75"/>' +
+    '<path d="M14.5 20l3.3 33q3-15 1.5-31.5z" fill="#fff" opacity=".7"/>',
+  // Perisai tanda aman.
+  aman:
+    '<path d="M32 4c9 6 17 8 25 8 1 24-6 39-25 48C13 51 6 36 7 12c8 0 16-2 25-8z" fill="url(#g-hijau)" stroke="#2c6d12" stroke-width="1.5"/>' +
+    '<path d="M32 7.5c8 5 15 6.7 22 7 .3 5 0 9-.8 13-13-5-29-5-42.4 0-.8-4-1.1-8-.8-13 7-.3 14-2 22-7z" fill="#fff" opacity=".45"/>' +
+    '<path d="M20 32l9 10 16-19" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+};
+---
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-kertas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff"></stop>
+      <stop offset=".6" stop-color="#f3f8fd"></stop>
+      <stop offset="1" stop-color="#cfdeed"></stop>
+    </linearGradient>
+    <linearGradient id="g-lipat" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff"></stop>
+      <stop offset="1" stop-color="#a9c0d6"></stop>
+    </linearGradient>
+    <linearGradient id="g-biru" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe8ff"></stop>
+      <stop offset=".48" stop-color="#4aaef0"></stop>
+      <stop offset=".52" stop-color="#1272c8"></stop>
+      <stop offset="1" stop-color="#52c6ff"></stop>
+    </linearGradient>
+    <linearGradient id="g-hijau" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9f7a4"></stop>
+      <stop offset=".48" stop-color="#77c933"></stop>
+      <stop offset=".52" stop-color="#3d9a18"></stop>
+      <stop offset="1" stop-color="#a8e455"></stop>
+    </linearGradient>
+    <linearGradient id="g-kuning" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0ae"></stop>
+      <stop offset=".5" stop-color="#ffd35c"></stop>
+      <stop offset="1" stop-color="#eda92c"></stop>
+    </linearGradient>
+    <linearGradient id="g-kaca" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#cfe6f5" stop-opacity=".9"></stop>
+      <stop offset=".5" stop-color="#f4fbff" stop-opacity=".75"></stop>
+      <stop offset="1" stop-color="#9cc3dc" stop-opacity=".95"></stop>
+    </linearGradient>
+    <linearGradient id="g-merah" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f47a68"></stop>
+      <stop offset=".5" stop-color="#cf2d1b"></stop>
+      <stop offset="1" stop-color="#a81a0c"></stop>
+    </linearGradient>
+    <linearGradient id="g-langit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f95e0"></stop>
+      <stop offset="1" stop-color="#d3f1ff"></stop>
+    </linearGradient>
+    <radialGradient id="g-bayang">
+      <stop offset="0" stop-color="#001c33" stop-opacity=".5"></stop>
+      <stop offset="1" stop-color="#001c33" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  {Object.entries(icons).map(([name, body]) => <symbol id={`ikon-${name}`} viewBox="0 0 64 64" set:html={body} />)}
+</svg>
+
+<style>
+  .sprite {
+    position: absolute;
+  }
+</style>

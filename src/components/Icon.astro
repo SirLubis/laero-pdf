@@ -1,0 +1,19 @@
+---
+import type { ToolSlug } from '../data/tools';
+
+interface Props {
+  name: ToolSlug | 'situs' | 'folder' | 'aman' | 'sampah';
+  size: number;
+}
+
+const { name, size } = Astro.props;
+---
+
+<svg class="icon" width={size} height={size} aria-hidden="true"><use href={`#ikon-${name}`}></use></svg>
+
+<style>
+  .icon {
+    display: block;
+    flex: none;
+  }
+</style>

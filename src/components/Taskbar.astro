@@ -1,0 +1,391 @@
+---
+// Taskbar dan menu Mulai. Ada di semua halaman.
+import { ready, tools } from '../data/tools';
+import { pageUrl } from '../lib/url';
+import Icon from './Icon.astro';
+
+const base = import.meta.env.BASE_URL;
+const home = pageUrl(base, '');
+const places = [
+  { id: 'alat', label: 'Semua alat' },
+  { id: 'aman', label: 'Keamanan' },
+  { id: 'sampah', label: 'Tempat Sampah' },
+];
+---
+
+<div class="taskbar">
+  <button class="start" type="button" popovertarget="menu-mulai" aria-label="Mulai">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="bola-mulai" cx=".5" cy="1.02" r="1">
+          <stop offset="0" stop-color="#a5f3ff"></stop>
+          <stop offset=".34" stop-color="#2fa8e8"></stop>
+          <stop offset=".72" stop-color="#0c4f97"></stop>
+          <stop offset="1" stop-color="#062a58"></stop>
+        </radialGradient>
+        <linearGradient id="bola-kilau" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".88"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity=".12"></stop>
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="32" r="30" fill="url(#bola-mulai)" stroke="#031a33" stroke-width="2"></circle>
+      <circle cx="32" cy="32" r="28" fill="none" stroke="#bfeaff" stroke-opacity=".7" stroke-width="1.4"></circle>
+      <g transform="rotate(-7 32 33)">
+        <path d="M21 15h15l8 8v26H21z" fill="#fff"></path>
+        <path d="M36 15v8h8z" fill="#8cc7ea"></path>
+        <path d="M25 24h7" stroke="#f29a1f" stroke-width="3.4"></path>
+        <path d="M25 31h15M25 37h15M25 43h9" stroke="#2f8fd0" stroke-width="2.6"></path>
+      </g>
+      <path d="M32 5c14 0 25 10 26 23-9 6-18 1-27 1S13 33 6 28C7 15 18 5 32 5z" fill="url(#bola-kilau)" opacity=".62"></path>
+    </svg>
+  </button>
+  <div class="tasks" id="daftar-jendela"></div>
+  <a class="shield" href={`${home}#jendela-aman`} data-open="aman" aria-label="Keamanan" title="Keamanan">
+    <Icon name="aman" size={20} />
+  </a>
+  <p class="clock"><span data-clock="time"></span><span data-clock="short"></span></p>
+  <button class="peek" type="button" id="tampilkan-desktop" aria-label="Tampilkan desktop" title="Tampilkan desktop"></button>
+</div>
+
+<div class="menu" id="menu-mulai" popover>
+  <nav class="programs" aria-label="Alat PDF">
+    <ul>
+      {
+        tools.map((tool) => (
+          <li>
+            {ready.includes(tool.slug) ? (
+              <a class="program" href={pageUrl(base, tool.slug)}>
+                <Icon name={tool.slug} size={36} />
+                {tool.title}
+              </a>
+            ) : (
+              <span class="program soon">
+                <Icon name={tool.slug} size={36} />
+                <span>
+                  {tool.title}
+                  <small>Segera hadir</small>
+                </span>
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="places">
+    <span class="portrait"><Icon name="situs" size={52} /></span>
+    <p class="brand">NamaSementara</p>
+    <ul>
+      {
+        places.map((p) => (
+          <li>
+            <a class="place" href={`${home}#jendela-${p.id}`} data-open={p.id}>
+              {p.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .taskbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: var(--taskbar);
+    padding-left: 66px;
+    border-top: 1px solid rgb(0 8 18 / 0.85);
+    background: linear-gradient(180deg, rgb(108 138 164 / 0.78) 0, rgb(40 62 84 / 0.88) 47%, rgb(8 20 33 / 0.9) 50%, rgb(20 40 60 / 0.88) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 8 18 / 0.9);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+  }
+
+  /* Bola Mulai sedikit lebih tinggi dari taskbar. */
+  .start {
+    position: absolute;
+    bottom: -4px;
+    left: 5px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .start svg {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 1px 3px rgb(0 10 25 / 0.8));
+    transition: filter 160ms ease-out;
+  }
+
+  .start:hover svg {
+    filter: brightness(1.18) drop-shadow(0 0 9px rgb(125 226 255 / 0.95));
+  }
+
+  .start:active svg {
+    filter: brightness(0.85);
+  }
+
+  .tasks {
+    display: flex;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  /* Tombolnya dibuat oleh scripts/desktop.ts, jadi gayanya harus :global. */
+  .tasks :global(button) {
+    display: flex;
+    flex: 0 1 190px;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    height: calc(var(--taskbar) - 8px);
+    padding: 0 0.6rem;
+    border: 1px solid rgb(0 8 18 / 0.7);
+    border-radius: 3px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06) 48%, rgb(0 0 0 / 0.28) 50%, rgb(120 180 220 / 0.18));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+    color: #fff;
+    font: inherit;
+    font-size: 0.9375rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tasks :global(button span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tasks :global(button svg) {
+    flex: none;
+  }
+
+  .tasks :global(button:hover) {
+    background: linear-gradient(180deg, rgb(200 236 255 / 0.4), rgb(120 190 230 / 0.2) 48%, rgb(0 30 60 / 0.3) 50%, rgb(90 210 255 / 0.5));
+  }
+
+  .tasks :global(button[aria-pressed='true']) {
+    background: linear-gradient(180deg, rgb(0 6 14 / 0.75), rgb(0 12 26 / 0.6) 50%, rgb(40 90 128 / 0.6));
+    box-shadow:
+      inset 0 1px 4px rgb(0 0 0 / 0.8),
+      0 0 0 1px rgb(255 255 255 / 0.22);
+  }
+
+  .shield {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 100%;
+  }
+
+  .shield:hover {
+    background: rgb(255 255 255 / 0.18);
+  }
+
+  .clock {
+    display: grid;
+    flex: none;
+    min-width: 5.4rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .peek {
+    flex: none;
+    width: 16px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid rgb(0 8 18 / 0.8);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.12) 48%, rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.2));
+    box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.35);
+    cursor: pointer;
+  }
+
+  .peek:hover {
+    background: linear-gradient(180deg, rgb(230 248 255 / 0.8), rgb(120 210 255 / 0.5));
+  }
+
+  .taskbar :focus-visible {
+    outline-color: #fff;
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  .start:focus-visible {
+    outline-offset: 0;
+  }
+
+  /* Menu Mulai: kolom putih berisi alat, kolom kaca gelap berisi tempat lain. */
+  .menu {
+    position: fixed;
+    inset: auto auto calc(var(--taskbar) + 4px) 4px;
+    width: min(440px, 100vw - 8px);
+    margin: 0;
+    padding: 7px;
+    overflow: visible;
+    border: 1px solid rgb(0 8 18 / 0.9);
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgb(92 128 156 / 0.86), rgb(24 44 64 / 0.92) 62%, rgb(10 24 40 / 0.94));
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.35),
+      0 6px 26px rgb(0 15 30 / 0.6);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+  }
+
+  .menu:popover-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .programs {
+    padding: 6px;
+    border: 1px solid rgb(0 18 36 / 0.7);
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .program {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 52px;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    color: #10202e;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  a.program:hover,
+  a.program:focus-visible {
+    border-color: #7fc4e8;
+    background: linear-gradient(180deg, #f1faff, #cdeafa);
+  }
+
+  .program small {
+    display: block;
+    color: #4d6172;
+    font-size: 0.875rem;
+  }
+
+  .soon :global(.icon) {
+    filter: saturate(0.35);
+    opacity: 0.7;
+  }
+
+  .places {
+    padding: 0 4px 6px;
+    color: #fff;
+  }
+
+  /* Bingkai gambar yang menonjol di atas menu. */
+  .portrait {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    margin: -38px auto 8px;
+    border: 1px solid rgb(0 18 36 / 0.85);
+    border-radius: 7px;
+    background: linear-gradient(160deg, #e9f8ff, #8fd0f2 55%, #4b9fd4);
+    box-shadow:
+      inset 0 0 0 4px rgb(255 255 255 / 0.55),
+      0 2px 8px rgb(0 15 30 / 0.55);
+  }
+
+  .place {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  .brand {
+    padding: 0 0.6rem 0.35rem;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .place:hover,
+  .place:focus-visible {
+    border-color: rgb(190 230 255 / 0.55);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.08));
+  }
+
+  .menu :focus-visible {
+    outline: 2px solid #1277b8;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  .places :focus-visible {
+    outline-color: #fff;
+  }
+
+  @media (max-width: 639px) {
+    /* Tanpa kaca buram, latarnya harus lebih pekat supaya tulisan terbaca. */
+    .taskbar {
+      background: linear-gradient(180deg, rgb(98 126 150) 0, rgb(48 70 92) 47%, rgb(10 23 37) 50%, rgb(22 42 62));
+    }
+
+    .menu {
+      background: linear-gradient(90deg, rgb(92 128 156), rgb(26 46 66) 62%, rgb(12 26 42));
+    }
+
+    .peek {
+      width: 26px;
+    }
+
+    .brand {
+      padding-inline: 0;
+      font-size: 0.9375rem;
+    }
+
+    .tasks :global(button) {
+      flex: 0 0 44px;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .tasks :global(button span) {
+      display: none;
+    }
+
+    .place,
+    .program {
+      font-size: 0.9375rem;
+    }
+  }
+</style>

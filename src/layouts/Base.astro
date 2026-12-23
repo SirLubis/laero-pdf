@@ -1,20 +1,18 @@
 ---
-// Kerangka yang dipakai semua halaman: kepala HTML, pemandangan, dan nama situs.
+// Kerangka yang dipakai semua halaman: kepala HTML, wallpaper, dan taskbar.
 import latarLebar from '../assets/latar-lebar.webp';
 import latarTinggi from '../assets/latar-tinggi.webp';
-import Decor from '../components/Decor.astro';
-import ToolOrb from '../components/ToolOrb.astro';
-import { ready, type ToolSlug } from '../data/tools';
-import '../styles/theme.css';
+import Icons from '../components/Icons.astro';
+import Taskbar from '../components/Taskbar.astro';
 import { pageUrl } from '../lib/url';
+import '../styles/theme.css';
 
 interface Props {
   title: string;
 }
 
 const { title } = Astro.props;
-const base = import.meta.env.BASE_URL;
-const home = pageUrl(base, '');
+const home = pageUrl(import.meta.env.BASE_URL, '');
 
 // Aturan keamanan (CSP): browser menolak semua koneksi ke situs lain.
 // Hanya dipasang di hasil akhir, karena mode pengembangan Astro butuh skrip tambahan.
@@ -29,25 +27,6 @@ const csp = [
   "base-uri 'self'",
   "form-action 'none'",
 ].join('; ');
-
-// Menu di atas. Nama pendek supaya muat di HP.
-const menu: { slug: ToolSlug | 'beranda'; label: string }[] = [
-  { slug: 'beranda', label: 'Beranda' },
-  { slug: 'gabung', label: 'Gabung' },
-  { slug: 'pisah', label: 'Pisah' },
-  { slug: 'atur', label: 'Atur' },
-  { slug: 'jpg-ke-pdf', label: 'JPG ke PDF' },
-];
-const tabs = menu.map(({ slug, label }) => {
-  const href = pageUrl(base, slug === 'beranda' ? '' : slug);
-  return {
-    slug,
-    label,
-    href,
-    open: slug === 'beranda' || ready.includes(slug),
-    here: Astro.url.pathname.replace(/\/?$/, '/') === href,
-  };
-});
 ---
 
 <!doctype html>
@@ -61,193 +40,24 @@ const tabs = menu.map(({ slug, label }) => {
       name="description"
       content="Gabung, pisah, dan atur PDF langsung di perangkatmu. File tidak diunggah ke mana pun."
     />
-    <meta name="theme-color" content="#58bdf2" />
+    <meta name="theme-color" content="#0d4a86" />
     <link rel="icon" type="image/svg+xml" href={`${home}favicon.svg`} />
   </head>
   <body>
-    <div class="scene" aria-hidden="true">
+    <div class="wallpaper" aria-hidden="true">
       <picture>
         <source media="(max-aspect-ratio: 4/5)" srcset={latarTinggi.src} />
-        <img class="scene-photo" src={latarLebar.src} alt="" width="1920" height="1080" fetchpriority="high" />
+        <img src={latarLebar.src} alt="" width="1920" height="1080" fetchpriority="high" />
       </picture>
-      <Decor />
     </div>
-
-    <header class="wrap site-head">
-      <div class="glass bar">
-        <a href={home} class="brand">
-          <img src={`${home}favicon.svg`} alt="" width="36" height="36" />
-          NamaSementara
-        </a>
-        <nav aria-label="Menu utama">
-          <ul class="tabs">
-            {
-              tabs.map((t) => (
-                <li>
-                  {t.open ? (
-                    <a class="tab" href={t.href} aria-current={t.here ? 'page' : undefined}>
-                      <ToolOrb slug={t.slug} />
-                      {t.label}
-                    </a>
-                  ) : (
-                    <span class="tab tab-soon">
-                      <ToolOrb slug={t.slug} />
-                      {t.label}
-                    </span>
-                  )}
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-      </div>
-    </header>
-
-    <main class="wrap">
+    <Icons />
+    <main>
       <slot />
     </main>
-
-    <footer class="wrap site-foot">
-      <div class="glass bar">
-        <p><span class="lamp" aria-hidden="true"></span>File diproses di perangkatmu, bukan di server.</p>
-        <button class="btn btn-small" id="jeda-animasi" type="button" hidden>Jeda animasi</button>
-      </div>
-    </footer>
+    <Taskbar />
 
     <script>
-      import '../scripts/animasi';
+      import '../scripts/desktop';
     </script>
   </body>
 </html>
-
-<style>
-  body {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .site-head {
-    padding-top: 0.9rem;
-  }
-
-  .site-foot {
-    padding-bottom: 1rem;
-  }
-
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.4rem 1.25rem;
-    padding: 0.45rem 0.7rem 0.45rem 1rem;
-    border-radius: 999px;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 44px;
-    border-radius: 12px;
-    font-size: 1.25rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .tabs {
-    display: flex;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .tab {
-    --orb-size: 28px;
-
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    padding: 0.2rem 0.95rem 0.2rem 0.5rem;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    font-size: 1rem;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  a.tab:hover {
-    background: rgb(255 255 255 / 0.6);
-  }
-
-  .tab[aria-current='page'] {
-    border-color: #7fc4ea;
-    background: linear-gradient(180deg, #fff 0%, #d8f2ff 48%, #b2e2fb 52%, #dcf8ff 100%);
-    box-shadow: inset 0 1px 0 #fff;
-    font-weight: 600;
-  }
-
-  .tab-soon {
-    color: var(--ink-soft);
-  }
-
-  .tab-soon :global(.orb) {
-    filter: saturate(0.45);
-    opacity: 0.75;
-  }
-
-  main {
-    flex: 1;
-    padding-block: 1.1rem 1.25rem;
-  }
-
-  .site-foot p {
-    font-size: 1rem;
-  }
-
-  @media (max-width: 899px) {
-    .bar {
-      border-radius: var(--radius-card);
-    }
-
-    .site-head .bar {
-      justify-content: center;
-      padding-inline: 0.5rem;
-    }
-
-    .tab {
-      --orb-size: 32px;
-
-      flex-direction: column;
-      gap: 0.15rem;
-      padding: 0.35rem 0.6rem;
-      border-radius: 14px;
-      font-size: 0.8125rem;
-      line-height: 1.2;
-    }
-  }
-
-  @media (max-width: 639px) {
-    .site-head nav,
-    .tabs {
-      width: 100%;
-    }
-
-    .tabs {
-      justify-content: space-between;
-      gap: 0;
-    }
-
-    .tab {
-      padding-inline: 0.3rem;
-    }
-
-    .site-foot .bar {
-      justify-content: center;
-      padding: 0.7rem 1rem;
-      text-align: center;
-    }
-  }
-</style>

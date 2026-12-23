@@ -17,21 +17,12 @@ const VARIANTS = {
     pitch: 2.6,
     yaw: 0,
     clouds: [
-      { u: -27, v: 14.5, w: 15, h: 6.5 },
-      { u: -13, v: 8.5, w: 10, h: 4 },
+      { u: -20, v: 7.5, w: 11, h: 4 },
       { u: 5, v: 17, w: 11, h: 5 },
       { u: 33, v: 13, w: 12, h: 6 },
       { u: 20, v: 7.5, w: 12, h: 4 },
-      { u: -36, v: 5, w: 13, h: 4 },
     ],
     sun: { x: 0.8333, y: 0.0602 },
-    city: { x: -4, z: 222, scale: 1 },
-    dandelions: [
-      { x: 0.036, y: 0.63, r: 74 },
-      { x: 0.082, y: 0.775, r: 48 },
-      { x: 0.966, y: 0.6, r: 86 },
-      { x: 0.922, y: 0.765, r: 50 },
-    ],
   },
   tinggi: {
     width: 828,
@@ -47,11 +38,6 @@ const VARIANTS = {
       { u: 8, v: 30, w: 8, h: 3 },
     ],
     sun: { x: 0.9, y: 0.05 },
-    city: { x: 46, z: 222, scale: 0.62 },
-    dandelions: [
-      { x: 0.9, y: 0.8, r: 74 },
-      { x: 0.1, y: 0.84, r: 56 },
-    ],
   },
 };
 
@@ -239,8 +225,8 @@ function sky(dx, dy, dz, clouds) {
   const k = clamp(el / 25);
   let col =
     k < 0.4
-      ? mix3([0.87, 0.975, 1], [0.55, 0.855, 0.985], smooth(0, 1, k / 0.4))
-      : mix3([0.55, 0.855, 0.985], [0.3, 0.7, 0.96], smooth(0, 1, (k - 0.4) / 0.6));
+      ? mix3([0.8, 0.95, 1], [0.32, 0.7, 0.93], smooth(0, 1, k / 0.4))
+      : mix3([0.32, 0.7, 0.93], [0.05, 0.33, 0.69], smooth(0, 1, (k - 0.4) / 0.6));
 
   // Awan tipis jauh di atas.
   const wisp = smooth(0.54, 0.86, fbm(az * 0.05 + el * 0.05 + 20, el * 0.2 - az * 0.03, 6)) * smooth(4, 12, el);
@@ -309,97 +295,9 @@ function land(px, pz, t) {
   return mix3(rgb, HAZE, haze);
 }
 
-// ---------- kota kaca ----------
-// Tiap baris: geser x, geser z, lebar, tinggi, bulat (1) atau kotak (0), warna.
-const TOWERS = [
-  [-37, 4, 8, 17, 0, 1],
-  [-29, -5, 8, 27, 0, 0],
-  [-21, 7, 9, 21, 1, 2],
-  [-13, -3, 7.5, 39, 0, 1],
-  [-4, 9, 10, 29, 0, 0],
-  [5, -6, 8, 22, 1, 1],
-  [12, 5, 8.5, 35, 0, 2],
-  [21, -2, 9, 24, 0, 0],
-  [30, 6, 8, 30, 1, 1],
-  [38, 0, 8, 16, 0, 2],
-  [-24, 19, 9, 35, 0, 2],
-  [1, 21, 9, 45, 1, 0],
-  [25, 19, 8.5, 39, 0, 1],
-];
-const TINTS = [
-  [0.3, 0.72, 0.95],
-  [0.42, 0.88, 0.92],
-  [0.38, 0.66, 0.95],
-];
-
-function buildCity({ x, z, scale }) {
-  return TOWERS.map(([dx, dz, w, h, round, tint]) => {
-    const cx = x + dx * scale;
-    const cz = z + dz * scale;
-    const ground = height(cx, cz, 4);
-    return { x: cx, z: cz, half: (w * scale) / 2, base: ground - 4, top: ground + h * scale, round, tint: TINTS[tint], scale };
-  });
-}
-
-function hitTower(ox, oy, oz, dx, dy, dz, towers) {
-  let best = null;
-  for (const b of towers) {
-    const cx = ox - b.x;
-    const cz = oz - b.z;
-    let t;
-    let n;
-    let u;
-    if (b.round) {
-      const A = dx * dx + dz * dz;
-      const B = cx * dx + cz * dz;
-      const D = B * B - A * (cx * cx + cz * cz - b.half * b.half);
-      if (D < 0) continue;
-      t = (-B - Math.sqrt(D)) / A;
-      n = [(cx + dx * t) / b.half, 0, (cz + dz * t) / b.half];
-      u = Math.atan2(n[0], -n[2]) * b.half;
-    } else {
-      const x1 = (-b.half * Math.sign(dx || 1) - cx) / (dx || 1e-9);
-      const x2 = (b.half * Math.sign(dx || 1) - cx) / (dx || 1e-9);
-      const z1 = (-b.half * Math.sign(dz || 1) - cz) / (dz || 1e-9);
-      const z2 = (b.half * Math.sign(dz || 1) - cz) / (dz || 1e-9);
-      t = Math.max(x1, z1);
-      if (t > Math.min(x2, z2)) continue;
-      n = x1 > z1 ? [-Math.sign(dx), 0, 0] : [0, 0, -Math.sign(dz)];
-      u = x1 > z1 ? cz + dz * t : cx + dx * t;
-    }
-    if (t <= 0 || (best && t > best.t)) continue;
-    const y = oy + dy * t;
-    if (y > b.top || y < b.base) continue;
-    best = { t, b, n, u, y };
-  }
-  return best;
-}
-
-function glass({ b, n, u, y }, oy, dx, dy, dz, distance) {
-  const k = 2 * (dx * n[0] + dz * n[2]);
-  const up = dy;
-  const side = dx - k * n[0];
-  const lit = clamp(n[0] * LIGHT[0] + n[2] * LIGHT[2]);
-  // Kaca memantulkan langit dan awan.
-  let col = mix3([0.88, 0.98, 1], [0.24, 0.62, 0.93], clamp((y - b.base) / (b.top - b.base)) * 0.55 + clamp(up * 2) * 0.35 + 0.05);
-  const cloud = smooth(0.46, 0.66, fbm(u * 0.11 + b.x + side * 2, y * 0.085 + b.z, 4));
-  col = mix3(col, [1, 1, 1], cloud * 0.6);
-  col = mix3(col, b.tint, 0.36);
-  col = mix3([col[0] * 0.62, col[1] * 0.76, col[2] * 0.88], col, clamp(0.35 + lit * 1.1));
-  const s = b.scale;
-  const floor = ((y / (1.7 * s)) % 1 + 1) % 1;
-  const post = ((u / (1.5 * s)) % 1 + 1) % 1;
-  if (floor < 0.2) col = mix3(col, [0.93, 0.99, 1], 0.6);
-  else if (post < 0.13) col = mix3(col, [0.9, 0.98, 1], 0.4);
-  if (y > b.top - 1.1 * s) col = mix3(col, [1, 1, 1], 0.75);
-  return mix3(col, HAZE, 1 - Math.exp(-Math.pow(distance / 640, 1.55)));
-}
-
 /** Hasil: warna, dan apakah titik itu tanah/air (1) atau langit (0). */
-function shadeRay(ox, oy, oz, dx, dy, dz, clouds, towers) {
+function shadeRay(ox, oy, oz, dx, dy, dz, clouds) {
   const t = march(ox, oy, oz, dx, dy, dz, 640);
-  const tower = hitTower(ox, oy, oz, dx, dy, dz, towers);
-  if (tower && (t < 0 || tower.t < t)) return [...glass(tower, oy, dx, dy, dz, tower.t), 1];
   const tw = dy < 0 ? -oy / dy : Infinity;
   if (tw < 640 && (t < 0 || tw < t)) {
     const px = ox + dx * tw;
@@ -410,8 +308,7 @@ function shadeRay(ox, oy, oz, dx, dy, dz, clouds, towers) {
     const nz = (fbm(px * 0.55 + 31, pz * 1.7, 4) - 0.5) * ripple;
     const r = norm([dx + nx * 2, Math.max(0.004, -dy + nz), dz]);
     const rt = march(px, 0.05, pz, r[0], r[1], r[2], 520);
-    const twin = hitTower(px, 0.05, pz, r[0], r[1], r[2], towers);
-    const mirror = twin && (rt < 0 || twin.t < rt) ? glass(twin, 0.05, r[0], r[1], r[2], tw + twin.t) : rt > 0 ? land(px + r[0] * rt, pz + r[2] * rt, tw + rt) : sky(r[0], r[1], r[2], clouds);
+    const mirror = rt > 0 ? land(px + r[0] * rt, pz + r[2] * rt, tw + rt) : sky(r[0], r[1], r[2], clouds);
     const body = mix3([0.45, 0.93, 0.86], [0.03, 0.55, 0.78], smooth(0, 2.4, depth));
     const fresnel = 0.24 + 0.62 * Math.pow(1 - clamp(-dy), 7);
     let col = mix3(body, mirror, fresnel);
@@ -434,14 +331,13 @@ function renderRows({ variant, width, height: rows, from, to }) {
   const cy = Math.cos((v.yaw * Math.PI) / 180);
   const sy = Math.sin((v.yaw * Math.PI) / 180);
   const eye = 16.5;
-  const towers = buildCity(v.city);
   let i = 0;
   for (let y = from; y < to; y++) {
     for (let x = 0; x < width; x++) {
       const sx = ((x + 0.5) / width - 0.5) * 2 * f * aspect;
       const sv = (0.5 - (y + 0.5) / rows) * 2 * f;
       const d = norm([sx, sv * cp + sp, cp - sv * sp]);
-      const c = shadeRay(0, eye, 0, d[0] * cy + d[2] * sy, d[1], -d[0] * sy + d[2] * cy, v.clouds, towers);
+      const c = shadeRay(0, eye, 0, d[0] * cy + d[2] * sy, d[1], -d[0] * sy + d[2] * cy, v.clouds);
       for (let k = 0; k < 4; k++) out[i++] = clamp(c[k]) * 255 + 0.5;
     }
   }
@@ -459,25 +355,24 @@ function overlay(variant) {
   const sy = sun.y * H;
   const parts = [];
 
-  // Pita cahaya yang melengkung di langit.
-  const ribbon = (y0, y1, y2, thick, op, fill) =>
-    `<path d="M${n(-0.05 * W)} ${n(y0 * H)}C${n(0.3 * W)} ${n(y1 * H)} ${n(0.62 * W)} ${n(y1 * H + 0.16 * H)} ${n(1.05 * W)} ${n(y2 * H)}` +
-    `C${n(0.62 * W)} ${n(y1 * H + (0.16 + thick) * H)} ${n(0.3 * W)} ${n(y1 * H + thick * 1.5 * H)} ${n(-0.05 * W)} ${n((y0 + thick * 0.5) * H)}Z" fill="url(#${fill})" opacity="${op}"/>`;
+  // Aurora: puluhan garis cahaya tipis yang membentang dari satu lengkung ke lengkung lain.
+  const strands = 46;
+  const aurora = (from, to, colours, strength) =>
+    Array.from({ length: strands }, (_, i) => {
+      const t = i / (strands - 1);
+      const [y0, y1, y2, y3] = from.map((y, k) => (y + (to[k] - y) * t ** 1.4) * H);
+      const op = strength * (1 - t) ** 0.7 * (0.55 + 0.45 * Math.sin(i * 1.7) ** 2);
+      return (
+        `<path d="M${n(-0.05 * W)} ${n(y0)}C${n(0.3 * W)} ${n(y1)} ${n(0.62 * W)} ${n(y2)} ${n(1.05 * W)} ${n(y3)}" ` +
+        `stroke="url(#${colours})" stroke-width="${n((3 + 15 * t) * unit)}" opacity="${op.toFixed(3)}" fill="none"/>`
+      );
+    }).join('');
   const ribbons =
-    `<g filter="url(#lembut)">${ribbon(0.44, 0.1, 0.02, 0.07, 0.55, 'pita')}${ribbon(0.5, 0.16, 0.1, 0.035, 0.6, 'pita-hijau')}${ribbon(0.36, 0.05, -0.06, 0.03, 0.5, 'pita')}</g>`;
+    `<g filter="url(#lembut)">${aurora([0.4, 0.06, 0.3, 0.02], [0.27, -0.12, 0.17, -0.2], 'aurora-hijau', 0.38)}` +
+    `${aurora([0.46, 0.2, 0.28, 0.12], [0.36, 0.04, 0.16, -0.02], 'aurora-biru', 0.36)}</g>`;
 
-  // Matahari dan pantulan lensa.
+  // Matahari.
   parts.push(`<circle cx="${Math.round(sx)}" cy="${Math.round(sy)}" r="${Math.round(620 * unit)}" fill="url(#surya)"/>`);
-  const tx = 0.4 * W - sx;
-  const ty = 0.78 * H - sy;
-  for (const [k, size, id, op] of [
-    [0.3, 26, 'lensa-a', 0.5],
-    [0.44, 58, 'lensa-b', 0.36],
-    [0.62, 20, 'lensa-a', 0.5],
-    [0.8, 92, 'lensa-b', 0.26],
-  ]) {
-    parts.push(`<circle cx="${n(sx + tx * k)}" cy="${n(sy + ty * k)}" r="${n(size * unit)}" fill="url(#${id})" opacity="${op}"/>`);
-  }
 
   // Rumput berlapis, dari jauh ke dekat.
   const layers = [
@@ -509,78 +404,28 @@ function overlay(variant) {
     parts.push(...blades.map((b) => b.svg));
 
     // Bunga putih kecil di sela rumput.
-    const flowers = Math.round(([34, 24, 0][li] * W) / 1920);
+    const flowers = Math.round(([16, 11, 0][li] * W) / 1920);
     for (let i = 0; i < flowers; i++) {
       const s = [7, 13, 0][li] * unit * between(0.85, 1.2);
       const x = between(0.02, 0.98) * W;
       const y = (layer.base - [0.028, 0.055, 0][li] + between(-0.02, 0.015)) * H;
       const tilt = between(-20, 20);
-      const [petal, heart] = [
-        ['#fff', '#ffc928'],
-        ['#fff', '#ffc928'],
-        ['#ff9ad0', '#fff3a8'],
-        ['#ffe14d', '#f08c1a'],
-        ['#c3a6ff', '#fff3a8'],
-      ][Math.floor(r() * 5)];
       let petals = '';
       for (let p = 0; p < 11; p++) {
-        petals += `<ellipse cx="0" cy="${n(-s * 0.72)}" rx="${n(s * 0.2)}" ry="${n(s * 0.46)}" transform="rotate(${n((p * 360) / 11)})" fill="${petal}"/>`;
+        petals += `<ellipse cx="0" cy="${n(-s * 0.72)}" rx="${n(s * 0.2)}" ry="${n(s * 0.46)}" transform="rotate(${n((p * 360) / 11)})" fill="#fff"/>`;
       }
       parts.push(
         `<path d="M${n(x)} ${n(y)}q${n(between(-6, 6) * unit)} ${n(s * 2)} 0 ${n(s * 5)}" stroke="#3f9a24" stroke-width="${n(s * 0.18)}" fill="none"/>` +
-          `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(tilt)}) scale(1 .74)">${petals}<circle r="${n(s * 0.34)}" fill="${heart}"/></g>`,
+          `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(tilt)}) scale(1 .74)">${petals}<circle r="${n(s * 0.34)}" fill="#ffc928"/></g>`,
       );
     }
   });
 
-  // Dandelion tinggi di tepi, tempat yang tidak tertutup kartu.
-  for (const d of VARIANTS[variant].dandelions) {
-    const R = d.r * unit;
-    const cx = d.x * W;
-    const cy = d.y * H;
-    const bend = (d.x < 0.5 ? -1 : 1) * 26 * unit;
-    let fluff = '';
-    const seeds = 120;
-    for (let i = 0; i < seeds; i++) {
-      // Titik tersebar rata di permukaan bola, lalu dilihat dari depan.
-      const h = 1 - (2 * (i + 0.5)) / seeds;
-      const a = i * 2.39996;
-      const q = Math.sqrt(1 - h * h);
-      const px = q * Math.cos(a);
-      const py = h;
-      const near = 0.55 + 0.45 * q * Math.sin(a);
-      const ex = cx + px * R * 0.82;
-      const ey = cy + py * R * 0.82;
-      fluff += `<path d="M${n(cx + px * R * 0.14)} ${n(cy + py * R * 0.14)}L${n(ex)} ${n(ey)}" opacity="${(near * 0.6).toFixed(2)}"/>`;
-      let tuft = '';
-      for (let k = 0; k < 7; k++) {
-        const t = (k / 6 - 0.5) * 2.5;
-        const c = Math.cos(t);
-        const v = Math.sin(t);
-        tuft += `M${n(ex)} ${n(ey)}l${n((px * c - py * v) * R * 0.2)} ${n((px * v + py * c) * R * 0.2)}`;
-      }
-      fluff += `<path d="${tuft}" opacity="${near.toFixed(2)}"/>`;
-    }
-    parts.push(
-      `<path d="M${n(cx)} ${n(cy)}Q${n(cx + bend * 0.2)} ${n((cy + H) / 2)} ${n(cx + bend)} ${n(H + 10)}" stroke="#7fae3f" stroke-width="${n(5 * unit)}" fill="none"/>` +
-        `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(R)}" fill="url(#bulu)"/>` +
-        `<g stroke="#fff" stroke-width="${n(1.5 * unit)}" stroke-linecap="round" fill="none">${fluff}</g>` +
-        `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(R * 0.1)}" fill="#a58a4c"/>`,
-    );
-  }
-
-  // Titik embun dan bulatan cahaya kabur.
+  // Titik embun.
   for (let i = 0; i < Math.round((46 * W) / 1920); i++) {
     const x = r() * W;
     const y = between(0.88, 0.995) * H;
     parts.push(`<circle cx="${n(x)}" cy="${n(y)}" r="${n(between(2, 5.5) * unit)}" fill="url(#embun)"/>`);
-  }
-  for (let i = 0; i < Math.round((26 * W) / 1920) + 4; i++) {
-    const x = r() * W;
-    const y = between(0.7, 1) * H;
-    parts.push(
-      `<circle cx="${n(x)}" cy="${n(y)}" r="${n(between(10, 44) * unit)}" fill="url(#bokeh)" opacity="${between(0.12, 0.42).toFixed(2)}"/>`,
-    );
   }
 
   const stops = (...list) => list.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('');
@@ -588,14 +433,10 @@ function overlay(variant) {
     `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops([0, tip], [0.45, body], [1, root])}</linearGradient>`;
   const svg = (body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>
 <filter id="lembut" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${n(5 * unit)}"/></filter>
-<linearGradient id="pita" x1="0" y1="0" x2="1" y2="0">${stops([0, '#fff', 0], [0.35, '#fff', 0.75], [0.75, '#e6fbff', 0.6], [1, '#fff', 0.1])}</linearGradient>
-<linearGradient id="pita-hijau" x1="0" y1="0" x2="1" y2="0">${stops([0, '#d9ff9a', 0], [0.4, '#d5ffb0', 0.7], [0.8, '#b8fff0', 0.55], [1, '#fff', 0])}</linearGradient>
+<linearGradient id="aurora-hijau" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0">${stops([0, '#9dffc8', 0.15], [0.3, '#7dffb0', 0.9], [0.65, '#c8ff9a', 0.85], [1, '#fff', 0.35])}</linearGradient>
+<linearGradient id="aurora-biru" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0">${stops([0, '#7fe9ff', 0.1], [0.35, '#8ff4ff', 0.8], [0.8, '#dffcff', 0.8], [1, '#fff', 0.2])}</linearGradient>
 <radialGradient id="surya">${stops([0, '#fff', 1], [0.09, '#fff', 0.92], [0.24, '#fffbe2', 0.5], [0.55, '#fffbe2', 0.16], [1, '#fff', 0])}</radialGradient>
-<radialGradient id="lensa-a">${stops([0, '#fff', 0.5], [0.8, '#d8fbff', 0.7], [1, '#d8fbff', 0])}</radialGradient>
-<radialGradient id="lensa-b">${stops([0, '#eaffc0', 0.25], [0.86, '#c9f7ff', 0.65], [1, '#c9f7ff', 0])}</radialGradient>
 <radialGradient id="embun" cx=".35" cy=".3">${stops([0, '#fff', 1], [0.5, '#e9fff0', 0.75], [1, '#bdf0a0', 0.15])}</radialGradient>
-<radialGradient id="bulu">${stops([0, '#fff', 0.5], [0.75, '#fff', 0.22], [1, '#fff', 0])}</radialGradient>
-<radialGradient id="bokeh">${stops([0, '#fdffe0', 0.7], [0.82, '#f4ffd0', 0.85], [1, '#fff', 0])}</radialGradient>
 ${blade('r1', '#d6f56a', '#8fd62f', '#4aa51f')}${blade('r2', '#b8ee4c', '#62bd25', '#2f8c1c')}${blade('r3', '#e4fb8c', '#57b51f', '#1f7a1c')}${blade('r4', '#9fe23c', '#3b9e1c', '#14621a')}
 </defs>${body}</svg>`);
   return { ribbons: svg(ribbons), front: svg(parts.join('')) };
