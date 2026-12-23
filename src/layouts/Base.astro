@@ -1,0 +1,119 @@
+---
+// Kerangka yang dipakai semua halaman: kepala HTML, pemandangan, dan nama situs.
+import '../styles/theme.css';
+import { pageUrl } from '../lib/url';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const home = pageUrl(base, '');
+
+// Aturan keamanan (CSP): browser menolak semua koneksi ke situs lain.
+// Hanya dipasang di hasil akhir, karena mode pengembangan Astro butuh skrip tambahan.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "worker-src 'self' blob:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
+const bubbles = [
+  { x: '6%', size: '74px', time: '34s', delay: '-6s', rest: '30%' },
+  { x: '47%', size: '38px', time: '27s', delay: '-15s', rest: '82%' },
+  { x: '90%', size: '56px', time: '38s', delay: '-22s', rest: '46%' },
+  { x: '24%', size: '26px', time: '24s', delay: '-3s', rest: '88%' },
+  { x: '66%', size: '94px', time: '44s', delay: '-34s', rest: '8%' },
+  { x: '78%', size: '22px', time: '22s', delay: '-11s', rest: '90%' },
+];
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta
+      name="description"
+      content="Gabung, pisah, dan atur PDF langsung di perangkatmu. File tidak diunggah ke mana pun."
+    />
+    <meta name="theme-color" content="#58bdf2" />
+    <link rel="icon" type="image/svg+xml" href={`${home}favicon.svg`} />
+  </head>
+  <body>
+    <div class="scene" aria-hidden="true">
+      <svg class="scene-land" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="bukit-jauh" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d3f07c"></stop>
+            <stop offset="1" stop-color="#7fcb45"></stop>
+          </linearGradient>
+          <linearGradient id="bukit-tengah" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#b9e64c"></stop>
+            <stop offset="1" stop-color="#4dab33"></stop>
+          </linearGradient>
+          <linearGradient id="bukit-dekat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7ccc38"></stop>
+            <stop offset="1" stop-color="#23832f"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M0 128C210 40 420 34 660 104s520 84 780-22v238H0Z" fill="url(#bukit-jauh)"></path>
+        <path d="M0 214C260 108 520 98 820 176s450 44 620-24v168H0Z" fill="url(#bukit-tengah)"></path>
+        <path d="M0 268c300-74 640-60 900-8s400 20 540-22v82H0Z" fill="url(#bukit-dekat)"></path>
+        <path
+          d="M0 214C260 108 520 98 820 176s450 44 620-24v12c-170 66-330 98-620 26S260 124 0 232Z"
+          fill="#fff"
+          opacity=".32"></path>
+      </svg>
+      {
+        bubbles.map((b) => (
+          <span
+            class="bubble"
+            style={`--x:${b.x};--size:${b.size};--time:${b.time};--delay:${b.delay};--rest:${b.rest}`}
+          />
+        ))
+      }
+    </div>
+
+    <header class="wrap site-head">
+      <a href={home} class="brand">
+        <img src={`${home}favicon.svg`} alt="" width="36" height="36" />
+        NamaSementara
+      </a>
+    </header>
+
+    <main class="wrap">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  .site-head {
+    padding-block: 1.25rem 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  main {
+    padding-block: 1.5rem 3rem;
+  }
+</style>

@@ -1,0 +1,166 @@
+---
+import ToolCard from '../components/ToolCard.astro';
+import { tools, type ToolSlug } from '../data/tools';
+import Base from '../layouts/Base.astro';
+
+// Alat yang halamannya sudah jadi. Ditambah satu per satu selama pengerjaan.
+const ready: ToolSlug[] = [];
+---
+
+<Base title="NamaSementara: alat PDF di perangkatmu sendiri">
+  <section class="hero">
+    <div class="words">
+      <h1>File kamu tidak ke mana-mana</h1>
+      <p>Gabung, pisah, dan atur PDF langsung di perangkatmu. Tidak ada yang diunggah.</p>
+    </div>
+
+    <!-- Lembar PDF yang aman di dalam gelembung: gambaran dari janji di atas. -->
+    <svg class="keeper" viewBox="0 0 320 320" aria-hidden="true">
+      <defs>
+        <radialGradient id="gelembung-isi" cx="50%" cy="50%" r="50%">
+          <stop offset=".55" stop-color="#fff" stop-opacity=".12"></stop>
+          <stop offset=".86" stop-color="#c9f2ff" stop-opacity=".5"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity=".92"></stop>
+        </radialGradient>
+        <radialGradient id="gelembung-hijau" cx="66%" cy="84%" r="42%">
+          <stop offset="0" stop-color="#c8f56a" stop-opacity=".75"></stop>
+          <stop offset="1" stop-color="#c8f56a" stop-opacity="0"></stop>
+        </radialGradient>
+        <linearGradient id="kilau" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".95"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity=".05"></stop>
+        </linearGradient>
+        <linearGradient id="kertas" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff"></stop>
+          <stop offset="1" stop-color="#dff3fd"></stop>
+        </linearGradient>
+      </defs>
+      <circle cx="160" cy="160" r="150" fill="url(#gelembung-isi)"></circle>
+      <circle cx="160" cy="160" r="150" fill="url(#gelembung-hijau)"></circle>
+      <g class="sheet">
+        <path d="M112 82h70l34 34v122a8 8 0 0 1-8 8h-96a8 8 0 0 1-8-8V90a8 8 0 0 1 8-8Z" fill="url(#kertas)"></path>
+        <path d="M182 82l34 34h-26a8 8 0 0 1-8-8Z" fill="#9fd6f3"></path>
+        <rect x="122" y="104" width="44" height="10" rx="5" fill="#ffa62b"></rect>
+        <path
+          d="M126 142h68M126 162h68M126 182h68M126 202h42"
+          stroke="#7cbfe4"
+          stroke-width="7"
+          stroke-linecap="round"
+          fill="none"></path>
+      </g>
+      <circle cx="160" cy="160" r="149" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2"></circle>
+      <ellipse cx="136" cy="66" rx="88" ry="42" transform="rotate(-18 136 66)" fill="url(#kilau)"></ellipse>
+      <path
+        d="M258 236a124 124 0 0 1-62 44"
+        stroke="#fff"
+        stroke-opacity=".85"
+        stroke-width="9"
+        stroke-linecap="round"
+        fill="none"></path>
+    </svg>
+  </section>
+
+  <nav aria-label="Alat PDF">
+    <ul class="tools">
+      {
+        tools.map((tool) => (
+          <li>
+            <ToolCard tool={tool} ready={ready.includes(tool.slug)} />
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+    padding-bottom: 1.75rem;
+  }
+
+  h1 {
+    max-width: 12ch;
+    font-size: clamp(2.25rem, 5.6vw, 4.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-shadow: 0 2px 18px rgb(255 255 255 / 0.75);
+    text-wrap: balance;
+  }
+
+  .words p {
+    max-width: 42ch;
+    margin-top: 1rem;
+    font-size: 1.1875rem;
+  }
+
+  .keeper {
+    width: clamp(200px, 25vw, 300px);
+    height: auto;
+    margin-right: 2rem;
+    animation: ayun 7s ease-in-out infinite alternate;
+  }
+
+  .sheet {
+    transform-origin: 160px 164px;
+    animation: goyang 7s ease-in-out infinite alternate;
+  }
+
+  @keyframes ayun {
+    from {
+      transform: translateY(6px);
+    }
+    to {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes goyang {
+    from {
+      transform: rotate(-7deg);
+    }
+    to {
+      transform: rotate(-1deg);
+    }
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 1000px) {
+    .tools {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .hero {
+      gap: 0.5rem;
+      padding-bottom: 1.25rem;
+    }
+
+    .words p {
+      font-size: 1.0625rem;
+    }
+
+    .keeper {
+      width: 112px;
+      margin-right: 0;
+    }
+
+    .tools {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+  }
+</style>
