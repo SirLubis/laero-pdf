@@ -1,5 +1,7 @@
 ---
 // Kerangka yang dipakai semua halaman: kepala HTML, pemandangan, dan nama situs.
+import latarLebar from '../assets/latar-lebar.webp';
+import latarTinggi from '../assets/latar-tinggi.webp';
 import '../styles/theme.css';
 import { pageUrl } from '../lib/url';
 
@@ -51,29 +53,10 @@ const bubbles = [
   </head>
   <body>
     <div class="scene" aria-hidden="true">
-      <svg class="scene-land" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="bukit-jauh" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#d3f07c"></stop>
-            <stop offset="1" stop-color="#7fcb45"></stop>
-          </linearGradient>
-          <linearGradient id="bukit-tengah" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#b9e64c"></stop>
-            <stop offset="1" stop-color="#4dab33"></stop>
-          </linearGradient>
-          <linearGradient id="bukit-dekat" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#7ccc38"></stop>
-            <stop offset="1" stop-color="#23832f"></stop>
-          </linearGradient>
-        </defs>
-        <path d="M0 128C210 40 420 34 660 104s520 84 780-22v238H0Z" fill="url(#bukit-jauh)"></path>
-        <path d="M0 214C260 108 520 98 820 176s450 44 620-24v168H0Z" fill="url(#bukit-tengah)"></path>
-        <path d="M0 268c300-74 640-60 900-8s400 20 540-22v82H0Z" fill="url(#bukit-dekat)"></path>
-        <path
-          d="M0 214C260 108 520 98 820 176s450 44 620-24v12c-170 66-330 98-620 26S260 124 0 232Z"
-          fill="#fff"
-          opacity=".32"></path>
-      </svg>
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset={latarTinggi.src} />
+        <img class="scene-photo" src={latarLebar.src} alt="" width="1920" height="1080" fetchpriority="high" />
+      </picture>
       {
         bubbles.map((b) => (
           <span
