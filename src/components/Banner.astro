@@ -1,0 +1,191 @@
+---
+// Spanduk beranda: janji utama situs di atas rumput, foto-foto dipaku di papan kayu, dan maskot.
+// Foto di src/assets/foto adalah potongan wallpaper buatan sendiri (scripts/latar.mjs, commit 9a963ae dan 4556036).
+import aurora from '../assets/foto/aurora.webp';
+import dandelion from '../assets/foto/dandelion.webp';
+import danau from '../assets/foto/danau.webp';
+import kota from '../assets/foto/kota.webp';
+import Mascot from './Mascot.astro';
+
+const photos = [
+  { src: aurora.src, tilt: '-3deg' },
+  { src: dandelion.src, tilt: '2deg' },
+  { src: kota.src, tilt: '-1.5deg' },
+  { src: danau.src, tilt: '3deg' },
+];
+---
+
+<div class="glass">
+  <div class="banner">
+    <div class="words">
+      <h1>File kamu tidak ke mana-mana</h1>
+      <p>Gabung, pisah, dan atur PDF langsung di perangkatmu. Tidak ada yang diunggah.</p>
+    </div>
+    <div class="board">
+      {
+        photos.map((photo) => (
+          <span class="photo" style={`rotate: ${photo.tilt}`}>
+            <img src={photo.src} alt="" width="320" height="208" />
+          </span>
+        ))
+      }
+    </div>
+    <div class="mascot-spot"><Mascot /></div>
+  </div>
+</div>
+
+<style>
+  .banner {
+    display: grid;
+    position: relative;
+    grid-template-rows: 1fr auto;
+    min-height: 292px;
+    overflow: hidden;
+    border: 1px solid #2f5a17;
+    /* Cahaya terang di belakang tulisan, supaya helai rumput tidak mengganggu. */
+    background:
+      radial-gradient(560px 150px at 320px 36%, rgb(250 255 222 / 0.9) 30%, rgb(250 255 222 / 0) 100%),
+      url('../assets/spanduk.webp') center / cover;
+  }
+
+  .words {
+    align-self: center;
+    padding: 0.9rem 250px 0.6rem 1.8rem;
+    color: #0f2406;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 4.1vw, 2.875rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.9), 0 0 10px rgb(252 255 226);
+    text-wrap: balance;
+  }
+
+  .words p {
+    max-width: 44ch;
+    margin-top: 0.4rem;
+    font-size: 1.1875rem;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.35;
+    text-shadow: 0 0 6px rgb(252 255 226), 0 0 3px rgb(252 255 226);
+  }
+
+  .board {
+    display: flex;
+    gap: 1.4rem;
+    height: 84px;
+    padding: 0 0 0 2rem;
+    border-top: 2px solid #5a330d;
+    background: url('../assets/kayu.webp') center / 100% 100%;
+  }
+
+  .photo {
+    position: relative;
+    flex: none;
+    width: 132px;
+    height: 88px;
+    margin-top: -18px;
+    padding: 4px;
+    background: #fff;
+    box-shadow: 1px 3px 6px rgb(40 18 0 / 0.65);
+  }
+
+  .photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Paku payung merah. */
+  .photo::after {
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 7px);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffc2b4 0 12%, #ef4a32 34%, #a01505 85%);
+    box-shadow: 1px 3px 3px rgb(30 10 0 / 0.6);
+    content: '';
+  }
+
+  .mascot-spot {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 2px;
+    width: 218px;
+    filter: drop-shadow(0 2px 3px rgb(20 40 0 / 0.45));
+  }
+
+  /* Laptop berlayar pendek: spanduk dipendekkan supaya alatnya cepat terlihat. */
+  @media (min-width: 640px) and (max-height: 760px) {
+    .banner {
+      min-height: 232px;
+    }
+
+    .board {
+      height: 72px;
+    }
+
+    .mascot-spot {
+      width: 176px;
+    }
+  }
+
+  @media (max-width: 799px) {
+    .words {
+      padding-right: 200px;
+    }
+
+    .mascot-spot {
+      right: 0.75rem;
+      width: 180px;
+    }
+
+    .photo:nth-child(n + 4) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .banner {
+      min-height: 0;
+      background:
+        linear-gradient(180deg, rgb(250 255 222 / 0.88) 50%, rgb(250 255 222 / 0) 88%),
+        url('../assets/spanduk.webp') center / cover;
+    }
+
+    .words {
+      padding: 1rem 1rem 4.2rem;
+    }
+
+    .words p {
+      font-size: 1.0625rem;
+    }
+
+    .board {
+      gap: 0.7rem;
+      height: 74px;
+      padding-left: 0.8rem;
+    }
+
+    .photo {
+      width: 92px;
+      height: 64px;
+      margin-top: -10px;
+    }
+
+    .photo:nth-child(n + 3) {
+      display: none;
+    }
+
+    .mascot-spot {
+      right: 0.4rem;
+      width: 112px;
+    }
+  }
+</style>

@@ -1,18 +1,24 @@
 ---
-// Kerangka yang dipakai semua halaman: kepala HTML, wallpaper, dan taskbar.
-import latarLebar from '../assets/latar-lebar.webp';
-import latarTinggi from '../assets/latar-tinggi.webp';
+// Kerangka yang dipakai semua halaman: latar rumput, kepala situs, menu samping, dan kaki situs.
+import rumput from '../assets/rumput.webp';
+import Icon from '../components/Icon.astro';
 import Icons from '../components/Icons.astro';
-import Taskbar from '../components/Taskbar.astro';
+import SideMenu from '../components/SideMenu.astro';
+import type { ToolSlug } from '../data/tools';
+import { updates } from '../data/updates';
+import { dateText } from '../lib/date';
 import { pageUrl } from '../lib/url';
 import '../styles/theme.css';
 
 interface Props {
   title: string;
+  /** Halaman yang sedang dibuka, untuk menandai menu samping. */
+  page?: ToolSlug | 'beranda';
 }
 
-const { title } = Astro.props;
+const { title, page = 'beranda' } = Astro.props;
 const home = pageUrl(import.meta.env.BASE_URL, '');
+const badges = ['Gratis', 'Tanpa akun', 'Tanpa iklan', 'Tanpa unggah'];
 
 // Aturan keamanan (CSP): browser menolak semua koneksi ke situs lain.
 // Hanya dipasang di hasil akhir, karena mode pengembangan Astro butuh skrip tambahan.
@@ -40,24 +46,294 @@ const csp = [
       name="description"
       content="Gabung, pisah, dan atur PDF langsung di perangkatmu. File tidak diunggah ke mana pun."
     />
-    <meta name="theme-color" content="#0d4a86" />
+    <meta name="theme-color" content="#14230c" />
     <link rel="icon" type="image/svg+xml" href={`${home}favicon.svg`} />
+    <link rel="preload" as="image" href={rumput.src} fetchpriority="high" />
   </head>
   <body>
-    <div class="wallpaper" aria-hidden="true">
-      <picture>
-        <source media="(max-aspect-ratio: 4/5)" srcset={latarTinggi.src} />
-        <img src={latarLebar.src} alt="" width="1920" height="1080" fetchpriority="high" />
-      </picture>
-    </div>
+    <a class="skip" href="#isi">Langsung ke isi</a>
+    <div class="wallpaper" aria-hidden="true"></div>
     <Icons />
-    <main>
-      <slot />
-    </main>
-    <Taskbar />
 
-    <script>
-      import '../scripts/desktop';
-    </script>
+    <div class="site">
+      <div class="head">
+        <header>
+          <a class="brand" href={home}>
+            <Icon name="situs" size={76} />
+            <span>
+              <span class="name">NamaSementara</span>
+              <span class="slogan">Alat PDF gratis, langsung di perangkatmu</span>
+            </span>
+          </a>
+          <button class="btn menu-button" type="button" popovertarget="menu">Menu</button>
+        </header>
+      </div>
+
+      <div class="frame">
+        <div class="side">
+          <SideMenu page={page} />
+        </div>
+        <main id="isi" tabindex="-1">
+          <slot />
+          <footer>
+            <ul>
+              {badges.map((badge) => <li>{badge}</li>)}
+            </ul>
+            <p>Terakhir diperbarui {dateText(updates[0].date)}</p>
+          </footer>
+        </main>
+      </div>
+    </div>
   </body>
 </html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 10;
+    padding: 0.6rem 1rem;
+    background: #000;
+    color: #fff;
+    translate: 0 -200%;
+  }
+
+  .skip:focus {
+    translate: 0 0;
+  }
+
+  /* Latar buatan sendiri, lihat scripts/rumput.mjs. */
+  .wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    height: 100vh;
+    height: 100lvh;
+    background: var(--wallpaper) center / cover;
+  }
+
+  .site {
+    width: min(1212px, 100% - 1.5rem);
+    margin-inline: auto;
+    padding-bottom: 1.5rem;
+  }
+
+  .head {
+    padding-top: 1rem;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 112px;
+    padding: 0 1.4rem 0 2.9rem;
+    border: 1px solid rgb(205 228 188 / 0.65);
+    border-bottom: 0;
+    border-radius: 96px 96px 0 0;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.1) 38%, transparent 46%),
+      rgb(5 10 3 / 0.86);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .name,
+  .slogan {
+    display: block;
+  }
+
+  .name {
+    font-size: 2.25rem;
+    line-height: 1.15;
+    text-shadow: 0 1px 3px #000, 0 0 10px rgb(0 0 0 / 0.8);
+  }
+
+  .slogan {
+    color: #e2eada;
+    font-size: 1.125rem;
+    text-shadow: 0 1px 3px #000, 0 0 8px rgb(0 0 0 / 0.8);
+  }
+
+  .frame {
+    display: grid;
+    grid-template-columns: 188px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.9rem 1.6rem 1.4rem 0.7rem;
+    border: 1px solid rgb(180 205 160 / 0.5);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background:
+      linear-gradient(100deg, transparent 24%, rgb(235 255 220 / 0.09) 25%, rgb(235 255 220 / 0.02) 37%, transparent 38%),
+      linear-gradient(100deg, transparent 62%, rgb(235 255 220 / 0.08) 63%, rgb(235 255 220 / 0.02) 82%, transparent 83%),
+      rgb(10 22 5 / 0.6);
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+    align-content: start;
+    outline: none;
+    box-shadow: none;
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid #6c8a5a;
+    background: rgb(6 11 4 / 0.82);
+    color: var(--text-soft);
+    font-size: 1rem;
+  }
+
+  /* Lencana kecil di kaki halaman, seperti tombol 88x31 zaman dulu. */
+  footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  footer li {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding-right: 0.7rem;
+    border: 1px solid;
+    border-color: #cfe9bd #35521f #35521f #cfe9bd;
+    background: linear-gradient(180deg, #fbfff6, #d3e8bf 50%, #bcdca0 52%, #dff0cf);
+    color: #14300a;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  footer li::before {
+    display: grid;
+    align-self: stretch;
+    place-items: center;
+    width: 26px;
+    margin-right: 0.55rem;
+    background: var(--gloss-green);
+    color: #fff;
+    content: '✓' / '';
+  }
+
+  @media (min-width: 1000px) and (min-height: 600px) {
+    .head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      clip-path: inset(0);
+    }
+
+    /* Salinan latar yang letaknya sama persis, dipotong seukuran kepala situs,
+       jadi isi halaman seolah menghilang di baliknya saat digulir. */
+    .head::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      height: 100vh;
+      height: 100lvh;
+      background: var(--wallpaper) center / cover;
+      content: '';
+    }
+
+    .side {
+      position: sticky;
+      top: calc(var(--head) + 0.9rem);
+      align-self: start;
+      max-height: calc(100vh - var(--head) - 1.5rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+
+  @media (max-width: 999px) {
+    .site {
+      width: 100%;
+      padding: 0 0.5rem 0.75rem;
+    }
+
+    .head {
+      padding-top: 0.5rem;
+    }
+
+    header {
+      height: auto;
+      min-height: 84px;
+      padding: 0.6rem 1.1rem 0.6rem 1.4rem;
+      border-radius: 42px 42px 0 0;
+    }
+
+    .brand {
+      gap: 0.7rem;
+    }
+
+    .brand :global(.icon) {
+      width: 52px;
+      height: 52px;
+    }
+
+    .name {
+      font-size: 1.5rem;
+    }
+
+    .slogan {
+      font-size: 1rem;
+    }
+
+    .menu-button {
+      display: inline-flex;
+      padding-inline: 1.1rem;
+    }
+
+    .frame {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding: 0.5rem;
+    }
+  }
+
+  @media (max-width: 559px) {
+    .slogan {
+      display: none;
+    }
+
+    .name {
+      font-size: 1.3125rem;
+    }
+
+    .brand {
+      gap: 0.5rem;
+    }
+
+    .brand :global(.icon) {
+      width: 44px;
+      height: 44px;
+    }
+
+    header {
+      min-height: 76px;
+      padding-left: 1.1rem;
+    }
+  }
+</style>

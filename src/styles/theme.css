@@ -1,17 +1,19 @@
-/* Tema desktop kaca akhir 2000-an: wallpaper alam, jendela tembus pandang, taskbar.
+/* Tema situs era Frutiger Aero: rumput dari dekat, kaca hitam mengilap, hijau menyala.
    Warna dan ukuran yang dipakai di banyak tempat dikumpulkan di sini. */
 :root {
-  --ink: #10202e;
-  --ink-soft: #40586b;
-  --focus: #05345c;
+  --text: #f1f5ec;
+  --text-soft: #cdd8c4;
+  --link: #7fe858;
+  --date: #9cc4ff;
+  --ink: #14230c;
+  --focus: #ffe04a;
 
-  /* Cahaya putih di belakang judul jendela, supaya terbaca di atas kaca. */
-  --halo: 0 0 3px rgb(255 255 255 / 0.9), 0 0 7px rgb(255 255 255 / 0.95), 0 0 14px rgb(255 255 255 / 0.9);
-  /* Bayangan gelap di belakang label ikon putih. */
-  --label-shadow: 0 0 2px rgb(0 18 40), 0 0 3px rgb(0 18 40), 0 1px 4px rgb(0 18 40), 0 1px 7px rgb(0 18 40 / 0.95);
+  --wallpaper: url('../assets/rumput.webp');
+  /* Kilap hitam untuk bilah judul: abu-abu di atas, patah di tengah, hitam di bawah. */
+  --gloss: linear-gradient(180deg, #6f746b 0%, #3b3f38 42%, #0b0d0a 50%, #000 82%, #1d211a 100%);
+  --gloss-green: linear-gradient(180deg, #448a2b 0%, #2c7518 48%, #1c5c0b 52%, #2c8213 100%);
 
-  --glass-blur: 10px;
-  --taskbar: 46px;
+  --head: 0px;
 
   /* Font humanis yang sudah ada di perangkat, jadi tidak ada font yang diunduh. */
   --font: 'Segoe UI', 'Frutiger', 'Myriad Pro', 'Noto Sans', 'Roboto', 'Helvetica Neue', sans-serif;
@@ -24,18 +26,15 @@
 }
 
 html {
-  background: #2f8fd6;
-  scroll-padding-bottom: calc(var(--taskbar) + 1rem);
+  background: #3f7d12;
+  scroll-padding-top: calc(var(--head) + 1rem);
+  scrollbar-color: #4fae2b #14230c;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding-bottom: var(--taskbar);
-  overflow-x: clip;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font);
   font-size: 1.0625rem;
   line-height: 1.5;
@@ -49,7 +48,11 @@ p {
 }
 
 a {
-  color: inherit;
+  color: var(--link);
+}
+
+a:hover {
+  color: #c4ffae;
 }
 
 [hidden] {
@@ -59,47 +62,51 @@ a {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px #000;
 }
 
-/* Wallpaper buatan sendiri, lihat scripts/latar.mjs. */
-.wallpaper {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  height: 100vh;
-  height: 100lvh;
-  /* Warna sementara selagi gambar dimuat. */
-  background: linear-gradient(180deg, #0f55a8, #8fdcff 54%, #6fbf3a 58%, #3f9a24);
-}
-
-.wallpaper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 60% 70%;
-}
-
-/* Kaca bening untuk hiasan di atas wallpaper. */
+/* Kotak kaca gelap berbingkai ganda. */
 .glass {
-  border: 1px solid rgb(0 18 36 / 0.7);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgb(226 243 255 / 0.72), rgb(160 206 238 / 0.55));
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.7),
-    0 8px 24px rgb(0 20 40 / 0.4);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  padding: 5px;
+  border: 1px solid #a9c894;
+  border-radius: 6px;
+  background: rgb(9 17 5 / 0.62);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.55);
 }
 
-/* Area kerja di dalam jendela alat: putih, supaya teks dan file selalu jelas. */
+.glass-in {
+  padding: clamp(0.9rem, 2vw, 1.25rem);
+  border: 1px solid #6c8a5a;
+  background: rgb(8 14 5 / 0.62);
+}
+
+/* Bilah judul hitam mengilap. */
+.bar {
+  padding: 0.35rem 1rem;
+  border: 1px solid #000;
+  background: var(--gloss);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  color: #fff;
+  font-size: 1.1875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+}
+
+/* Area kerja di halaman alat: terang, supaya teks dan file selalu jelas. */
 .panel {
   padding: clamp(1rem, 3vw, 1.5rem);
-  background: #fff;
+  border: 1px solid #a9c894;
+  background: linear-gradient(180deg, #fff, #eef6e6);
   color: var(--ink);
 }
 
-/* Tombol utama dengan pinggiran biru. */
+.panel a {
+  color: #1f5f0c;
+}
+
+/* Tombol utama hijau mengilap. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -107,43 +114,41 @@ a {
   gap: 0.5rem;
   min-height: 46px;
   padding: 0.5rem 1.5rem;
-  border: 1px solid #2c628b;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #eef9ff 0%, #d5effc 48%, #b4e1f8 52%, #a2d8f5 100%);
+  border: 1px solid #0f3304;
+  border-radius: 6px;
+  background: var(--gloss-green);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.85),
-    0 1px 2px rgb(0 20 40 / 0.25);
-  color: var(--ink);
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 1px 3px rgb(0 0 0 / 0.5);
+  color: #fff;
   font: inherit;
   text-decoration: none;
+  text-shadow: 0 1px 2px rgb(0 30 0 / 0.8);
   cursor: pointer;
 }
 
 .btn:hover {
-  background: linear-gradient(180deg, #f8fdff 0%, #dff4ff 48%, #bfe9ff 52%, #b1e3fb 100%);
-  box-shadow:
-    inset 0 0 0 1px #fff,
-    0 0 7px rgb(60 180 245 / 0.8);
+  filter: brightness(1.12);
 }
 
 .btn:active {
-  background: linear-gradient(180deg, #cfe9f7, #8fcbec);
-  box-shadow: inset 0 2px 5px rgb(0 40 70 / 0.4);
+  box-shadow: inset 0 2px 6px rgb(0 20 0 / 0.7);
 }
 
 .btn:disabled {
-  border-color: #a3adb5;
-  background: #f0f2f4;
+  border-color: #8b9385;
+  background: #dfe4da;
   box-shadow: none;
-  color: #56646f;
+  color: #525b4c;
+  text-shadow: none;
+  filter: none;
   cursor: not-allowed;
 }
 
-/* HP: kaca buram dimatikan supaya ringan. */
-@media (max-width: 639px) {
+/* Kepala situs ikut diam di layar laptop, isinya lewat di belakangnya. */
+@media (min-width: 1000px) and (min-height: 600px) {
   :root {
-    --glass-blur: 0px;
-    --taskbar: 50px;
+    --head: 128px;
   }
 }
 

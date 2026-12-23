@@ -1,0 +1,99 @@
+---
+// Maskot situs: selembar PDF yang melambai. Digambar sendiri.
+---
+
+<svg class="mascot" viewBox="0 0 220 260" role="img" aria-label="Maskot situs: selembar kertas PDF yang tersenyum dan melambai">
+  <defs>
+    <linearGradient id="m-badan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff"></stop>
+      <stop offset=".55" stop-color="#f1f8ff"></stop>
+      <stop offset="1" stop-color="#b9d3ea"></stop>
+    </linearGradient>
+    <linearGradient id="m-lipat" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff"></stop>
+      <stop offset="1" stop-color="#8fb4d3"></stop>
+    </linearGradient>
+    <linearGradient id="m-pita" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9a86"></stop>
+      <stop offset=".48" stop-color="#e2402b"></stop>
+      <stop offset=".52" stop-color="#bd1f0e"></stop>
+      <stop offset="1" stop-color="#e8553c"></stop>
+    </linearGradient>
+    <radialGradient id="m-mata" cx=".5" cy=".85" r=".85">
+      <stop offset="0" stop-color="#b6f25a"></stop>
+      <stop offset=".5" stop-color="#3b9a16"></stop>
+      <stop offset="1" stop-color="#0d3305"></stop>
+    </radialGradient>
+    <linearGradient id="m-daun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2ff9a"></stop>
+      <stop offset=".5" stop-color="#7ccb26"></stop>
+      <stop offset="1" stop-color="#2f7d0c"></stop>
+    </linearGradient>
+    <linearGradient id="m-sepatu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fe05a"></stop>
+      <stop offset="1" stop-color="#2f7d0c"></stop>
+    </linearGradient>
+    <radialGradient id="m-pipi">
+      <stop offset="0" stop-color="#ff8fa0" stop-opacity=".8"></stop>
+      <stop offset="1" stop-color="#ff8fa0" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="108" cy="250" rx="66" ry="8" fill="#0a2204" opacity=".4"></ellipse>
+
+  <!-- kaki -->
+  <path d="M88 212v24M128 212v24" stroke="#274a66" stroke-width="7" stroke-linecap="round"></path>
+  <path d="M66 247c0-9 9-14 22-14 6 0 9 3 9 8v6zM150 247c0-9-9-14-22-14-6 0-9 3-9 8v6z" fill="url(#m-sepatu)" stroke="#1d4f08" stroke-width="2" stroke-linejoin="round"></path>
+
+  <!-- tangan kiri memegang kaca pembesar -->
+  <path d="M52 158c-16 4-24 14-22 28" stroke="#274a66" stroke-width="7" stroke-linecap="round" fill="none"></path>
+
+  <!-- badan -->
+  <g transform="rotate(-3 108 130)">
+    <path d="M58 44h74l38 38v124a10 10 0 0 1-10 10H58a10 10 0 0 1-10-10V54a10 10 0 0 1 10-10z" fill="url(#m-badan)" stroke="#4d7596" stroke-width="2.5" stroke-linejoin="round"></path>
+    <path d="M132 44v28a10 10 0 0 0 10 10h28z" fill="url(#m-lipat)" stroke="#4d7596" stroke-width="2.5" stroke-linejoin="round"></path>
+    <path d="M57 48h70v10q-44 4-75 40V56a8 8 0 0 1 5-8z" fill="#fff" opacity=".85"></path>
+
+    <!-- wajah -->
+    <ellipse cx="68" cy="138" rx="13" ry="8" fill="url(#m-pipi)"></ellipse>
+    <ellipse cx="150" cy="138" rx="13" ry="8" fill="url(#m-pipi)"></ellipse>
+    <g stroke="#0b2a05" stroke-width="2">
+      <ellipse cx="86" cy="116" rx="13" ry="17" fill="url(#m-mata)"></ellipse>
+      <ellipse cx="132" cy="116" rx="13" ry="17" fill="url(#m-mata)"></ellipse>
+    </g>
+    <g fill="#fff">
+      <ellipse cx="81" cy="108" rx="5.5" ry="6.5"></ellipse>
+      <ellipse cx="127" cy="108" rx="5.5" ry="6.5"></ellipse>
+      <circle cx="92" cy="125" r="2.6"></circle>
+      <circle cx="138" cy="125" r="2.6"></circle>
+    </g>
+    <path d="M73 93q10-7 21-3M124 90q11-4 21 3" stroke="#274a66" stroke-width="3.5" stroke-linecap="round" fill="none"></path>
+    <path d="M97 139q12 5 24 0-1 17-12 17t-12-17z" fill="#8e1b22" stroke="#4a0a10" stroke-width="2" stroke-linejoin="round"></path>
+    <path d="M102 150q7-5 14 0-2 5-7 5t-7-5z" fill="#ff8a94"></path>
+
+    <!-- pita PDF -->
+    <path d="M42 172h134v28H42z" fill="url(#m-pita)" stroke="#7d1208" stroke-width="2" stroke-linejoin="round"></path>
+    <text x="109" y="193" text-anchor="middle" font-family="Segoe UI, Roboto, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#fff">PDF</text>
+  </g>
+
+  <!-- daun di kepala -->
+  <path d="M100 42q-2-12 4-22" stroke="#2f7d0c" stroke-width="3.5" stroke-linecap="round" fill="none"></path>
+  <path d="M103 24C100 6 114-1 138 4c-2 18-16 27-35 20z" fill="url(#m-daun)" stroke="#1d4f08" stroke-width="2" stroke-linejoin="round"></path>
+  <path d="M106 22q12-10 26-14" stroke="#f2ffc8" stroke-width="1.8" stroke-linecap="round" fill="none"></path>
+
+  <!-- tangan kanan melambai -->
+  <path d="M168 150c16-4 24-18 24-34" stroke="#274a66" stroke-width="7" stroke-linecap="round" fill="none"></path>
+  <g fill="#fff" stroke="#274a66" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M181 113c-6-7-8-15-4-17 3-1 5 3 7 7-2-9-1-17 3-17s5 8 5 15c1-8 4-15 8-14s2 9 0 16c4-5 8-8 10-6 3 3-4 11-7 17-3 5-6 8-11 8-6 0-8-4-11-9z"></path>
+    <circle cx="30" cy="190" r="10"></circle>
+  </g>
+</svg>
+
+<style>
+  .mascot {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+</style>

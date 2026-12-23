@@ -1,0 +1,205 @@
+---
+// Menu samping berkelompok. Di HP berubah jadi menu yang dibuka lewat tombol "Menu".
+import type { ToolSlug } from '../data/tools';
+import { ready, tools } from '../data/tools';
+import { pageUrl } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  page: ToolSlug | 'beranda';
+}
+
+const { page } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const home = pageUrl(base, '');
+
+const groups = [
+  {
+    title: 'Alat PDF',
+    items: [
+      { icon: 'rumah', label: 'Beranda', href: home, active: page === 'beranda' },
+      ...tools.map((tool) => ({
+        icon: tool.slug,
+        label: tool.title,
+        href: ready.includes(tool.slug) ? pageUrl(base, tool.slug) : undefined,
+        active: page === tool.slug,
+      })),
+    ],
+  },
+  {
+    title: 'Informasi',
+    items: [
+      { icon: 'panduan', label: 'Cara pakai', href: `${home}#cara-pakai`, active: false },
+      { icon: 'aman', label: 'Keamanan', href: `${home}#keamanan`, active: false },
+      { icon: 'kabar', label: 'Kabar situs', href: `${home}#kabar`, active: false },
+    ],
+  },
+] as const;
+---
+
+<nav id="menu" popover aria-label="Menu situs">
+  {
+    groups.map((group) => (
+      <section>
+        <h2>{group.title}</h2>
+        <ul>
+          {group.items.map((item) => (
+            <li>
+              {item.href ? (
+                <a href={item.href} aria-current={item.active ? 'page' : undefined}>
+                  <Icon name={item.icon} size={24} />
+                  {item.label}
+                </a>
+              ) : (
+                <span class="soon">
+                  <Icon name={item.icon} size={24} />
+                  {item.label}
+                  <span class="hint">(segera hadir)</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</nav>
+
+<script>
+  // Di HP, menu ditutup setelah salah satu tautannya dipilih.
+  const menu = document.getElementById('menu');
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a') && menu.matches(':popover-open')) menu.hidePopover();
+  });
+</script>
+
+<style>
+  nav {
+    color: inherit;
+  }
+
+  section {
+    padding: 3px;
+    border: 1px solid #5f7a50;
+    border-radius: 5px;
+    background: rgb(6 11 4 / 0.72);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  }
+
+  section + section {
+    margin-top: 0.6rem;
+  }
+
+  h2 {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid #000;
+    background: var(--gloss);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 400;
+    text-align: center;
+    text-shadow: 0 1px 2px #000, 0 0 4px #000;
+  }
+
+  ul {
+    display: grid;
+    gap: 2px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a,
+  .soon {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 32px;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid #000;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #4a5145 0%, #2c3228 48%, #161a13 52%, #20261c 100%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  /* Bingkai fokus digambar ke dalam, supaya tidak terpotong tepi menu. */
+  a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  a:hover,
+  a[aria-current] {
+    background: var(--gloss-green);
+    box-shadow: inset 0 0 0 1px rgb(190 255 160 / 0.45);
+    color: #fff;
+  }
+
+  /* Alat yang belum jadi: lebih redup, tanpa tautan. */
+  .soon {
+    background: rgb(20 25 17 / 0.8);
+    color: #b4beab;
+  }
+
+  .soon :global(.icon) {
+    opacity: 0.55;
+  }
+
+  .hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1000px) {
+    nav {
+      display: block;
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      background: none;
+    }
+  }
+
+  @media (max-width: 999px) {
+    nav {
+      width: min(320px, calc(100vw - 1.5rem));
+      max-height: calc(100dvh - 1.5rem);
+      margin: 0.75rem 0.75rem auto auto;
+      padding: 6px;
+      border: 1px solid #a9c894;
+      border-radius: 8px;
+      background: #0d1609;
+    }
+
+    nav::backdrop {
+      background: rgb(4 12 0 / 0.6);
+    }
+
+    a,
+    .soon {
+      min-height: 46px;
+      padding-inline: 0.7rem;
+      font-size: 1.0625rem;
+    }
+
+    .soon .hint {
+      position: static;
+      width: auto;
+      height: auto;
+      margin-left: auto;
+      clip-path: none;
+    }
+  }
+</style>

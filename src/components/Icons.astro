@@ -35,23 +35,37 @@ const icons: Record<string, string> = {
     shadow +
     `<g transform="translate(28 5) rotate(7 12 16) scale(1.32)">${sheet('<path d="M2 10.5h20v8.5H2z" fill="url(#g-merah)" stroke="#7d1208" stroke-width=".6"/><text x="12" y="17.2" text-anchor="middle" font-size="7" font-weight="700" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">PDF</text>')}</g>` +
     '<g transform="translate(0 4) rotate(-9 22 42) translate(2 5) scale(.92)"><path d="M3 29h36v26H3z" fill="#fff" stroke="#7f97ae" stroke-width=".8"/><path d="M6 32h30v20H6z" fill="url(#g-langit)"/><circle cx="13" cy="37.5" r="2.8" fill="#ffd84a"/><path d="M6 52v-6l8-7 7 6 6-4 9 7v4z" fill="url(#g-hijau)"/><path d="M6 32h30v7Q20 38 6 45z" fill="#fff" opacity=".35"/></g>',
-  // Tanda situs: satu lembar yang utuh.
-  situs: shadow + `<g transform="translate(15 7) rotate(-5 15 20) scale(1.5)">${sheet('<path d="M4 7h9" stroke="#f29a1f" stroke-width="2.6"/>' + lines)}</g>`,
-  // Folder berisi lembar PDF.
-  folder:
+  // Tanda situs: lembar kertas berdaun, sama dengan maskotnya.
+  situs:
     shadow +
-    '<path d="M8 14h17l5 6h25v33H8z" fill="#d9992b" stroke="#8a5a10" stroke-width="1" stroke-linejoin="round"/>' +
-    `<g transform="translate(20 6) rotate(5 12 16) scale(1.1)">${sheet()}</g>` +
-    '<path d="M4 27h50l6 28H10z" fill="url(#g-kuning)" stroke="#8a5a10" stroke-width="1" stroke-linejoin="round"/>' +
-    '<path d="M5.5 28.2h47.6l2.6 12Q30 36 8 42z" fill="#fff" opacity=".42"/>',
-  // Keranjang kaca yang kosong.
-  sampah:
+    `<g transform="translate(15 13) rotate(-5 15 20) scale(1.36)">${sheet('<path d="M4 7h9" stroke="#e2402b" stroke-width="2.6"/>' + lines)}</g>` +
+    '<path d="M27 16q-1-6 2-10" stroke="#2f7d0c" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
+    '<path d="M28 11C27 2 35-1 47 2c-1 9-9 14-19 9z" fill="url(#g-hijau)" stroke="#1d4f08" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M30 10q6-5 13-6.5" stroke="#f2ffc8" stroke-width="1.2" stroke-linecap="round" fill="none"/>',
+  // Rumah.
+  rumah:
     shadow +
-    '<path d="M13 16h38l-5 41H18z" fill="url(#g-kaca)" stroke="#5f87a6" stroke-width="1.2" stroke-linejoin="round"/>' +
-    '<path d="M22 20l2.5 33M32 20v33M42 20l-2.5 33" stroke="#fff" stroke-width="2.2" opacity=".75" fill="none"/>' +
-    '<ellipse cx="32" cy="16" rx="21" ry="5.5" fill="#eaf6fd" stroke="#5f87a6" stroke-width="1.2"/>' +
-    '<ellipse cx="32" cy="16.5" rx="17" ry="3.5" fill="#7fa6c2" opacity=".75"/>' +
-    '<path d="M14.5 20l3.3 33q3-15 1.5-31.5z" fill="#fff" opacity=".7"/>',
+    '<path d="M13 30h38v25H13z" fill="url(#g-kertas)" stroke="#7f97ae" stroke-width="1"/>' +
+    '<path d="M43 9h7v14l-7-6z" fill="#b5502f" stroke="#6d2408" stroke-width="1"/>' +
+    '<path d="M32 7L5 32l4 4.5L32 16l23 20.5 4-4.5z" fill="url(#g-merah)" stroke="#7d1208" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M32 8.5L7 31.7l1.5 1.7L32 12.5l12 10.5q-6-9-12-14.5z" fill="#fff" opacity=".45"/>' +
+    '<path d="M27 38h11v17H27z" fill="url(#g-kuning)" stroke="#8a5a10" stroke-width="1"/><circle cx="35.5" cy="47" r="1.2" fill="#6d4408"/>',
+  // Buku panduan dengan tanda tanya.
+  panduan:
+    shadow +
+    '<path d="M13 9h34a4 4 0 0 1 4 4v41H17a5 5 0 0 1-5-5V10z" fill="#f4f8fc" stroke="#0b4a86" stroke-width="1"/>' +
+    '<path d="M12 11a4 4 0 0 1 4-4h31a4 4 0 0 1 4 4v35H17a5 5 0 0 0-5 4z" fill="url(#g-biru)" stroke="#0b4a86" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M18 7v39" stroke="#0b4a86" stroke-width="1.2" opacity=".6"/>' +
+    '<text x="34" y="37" text-anchor="middle" font-size="29" font-weight="700" fill="#fff" stroke="#0b4a86" stroke-width=".6" font-family="Segoe UI, Roboto, sans-serif">?</text>' +
+    '<path d="M19.5 9H47a2.5 2.5 0 0 1 2.5 2.5V20q-15 0-30 7z" fill="#fff" opacity=".35"/>',
+  // Pengeras suara untuk kabar terbaru.
+  kabar:
+    shadow +
+    '<path d="M22 40l6 15h8l-5-15z" fill="#7f97ae" stroke="#40586b" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M8 27h13l25-15v37L21 41H8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z" fill="url(#g-jingga)" stroke="#8a3d00" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M8 28.5h13.5L44.5 15v11Q26 31 6.5 33v-3a1.5 1.5 0 0 1 1.5-1.5z" fill="#fff" opacity=".45"/>' +
+    '<ellipse cx="46" cy="30.5" rx="5" ry="18.5" fill="#fff3d6" stroke="#8a3d00" stroke-width="1"/><ellipse cx="46" cy="30.5" rx="2.2" ry="8" fill="#c9680c"/>' +
+    '<path d="M55 21l5-4M56 30.5h6M55 40l5 4" stroke="#f29a1f" stroke-width="2.6" stroke-linecap="round"/>',
   // Perisai tanda aman.
   aman:
     '<path d="M32 4c9 6 17 8 25 8 1 24-6 39-25 48C13 51 6 36 7 12c8 0 16-2 25-8z" fill="url(#g-hijau)" stroke="#2c6d12" stroke-width="1.5"/>' +
@@ -88,10 +102,11 @@ const icons: Record<string, string> = {
       <stop offset=".5" stop-color="#ffd35c"></stop>
       <stop offset="1" stop-color="#eda92c"></stop>
     </linearGradient>
-    <linearGradient id="g-kaca" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#cfe6f5" stop-opacity=".9"></stop>
-      <stop offset=".5" stop-color="#f4fbff" stop-opacity=".75"></stop>
-      <stop offset="1" stop-color="#9cc3dc" stop-opacity=".95"></stop>
+    <linearGradient id="g-jingga" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9a0"></stop>
+      <stop offset=".48" stop-color="#f9a033"></stop>
+      <stop offset=".52" stop-color="#e0730a"></stop>
+      <stop offset="1" stop-color="#ffb44d"></stop>
     </linearGradient>
     <linearGradient id="g-merah" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#f47a68"></stop>
