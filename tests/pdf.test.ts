@@ -1,6 +1,6 @@
 import { degrees, PDFDocument } from '@cantoo/pdf-lib';
 import { expect, test } from 'vitest';
-import { hasForm, loadPdf, mergePdfs } from '../src/lib/pdf';
+import { extractPages, hasForm, loadPdf, mergePdfs } from '../src/lib/pdf';
 
 /** PDF uji: lebar tiap halaman dibuat berbeda supaya urutannya bisa dikenali. */
 async function pdf(...widths: number[]): Promise<Uint8Array> {
@@ -51,4 +51,17 @@ test('formulir terdeteksi', async () => {
   doc.getForm().createTextField('nama').addToPage(doc.addPage());
   expect(hasForm(await loadPdf(await doc.save()))).toBe(true);
   expect(hasForm(await loadPdf(await pdf(100)))).toBe(false);
+});
+
+test('mengambil halaman sesuai urutan yang diminta', async () => {
+  const doc = await pdf(100, 200, 300);
+  expect(await widths(await extractPages(doc, [2, 0]))).toEqual([300, 100]);
+  expect(await widths(await extractPages(doc, [1]))).toEqual([200]);
+});
+
+test('pilihan kosong atau halaman yang tidak ada ditolak', async () => {
+  const doc = await pdf(100, 200, 300);
+  for (const indices of [[], [3], [-1], [0, 1.5]]) {
+    await expect(extractPages(doc, indices)).rejects.toThrow(RangeError);
+  }
 });

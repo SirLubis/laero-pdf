@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@cantoo/pdf-lib": "2.11.1",
-    "astro": "7.5.3"
+    "astro": "7.5.3",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "vitest": "5.1.2"

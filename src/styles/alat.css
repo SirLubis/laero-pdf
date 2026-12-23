@@ -1,0 +1,46 @@
+/* Gaya yang dipakai bersama oleh semua halaman alat. */
+.intro {
+  margin: 0.8rem 0;
+}
+
+.intro a {
+  margin-right: 0.8rem;
+}
+
+.glass-in > .panel {
+  margin-top: 0.9rem;
+}
+
+.finish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.2rem;
+  margin-top: 0.9rem;
+}
+
+.warning,
+.error,
+.done,
+.note-box {
+  margin-top: 0.9rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #d9a520;
+  border-radius: 8px;
+  background: #fff8dc;
+}
+
+.error {
+  border-color: #d08a80;
+  background: #fff3f1;
+  color: #a11a0c;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

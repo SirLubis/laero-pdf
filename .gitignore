@@ -7,3 +7,6 @@ dist/
 .DS_Store
 Thumbs.db
 .claude/
+
+# Disalin otomatis dari node_modules saat build
+public/pdfjs/

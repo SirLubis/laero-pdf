@@ -1,0 +1,173 @@
+---
+import DropZone from '../components/DropZone.astro';
+import Icon from '../components/Icon.astro';
+import PageGrid from '../components/PageGrid.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+import '../styles/alat.css';
+
+const home = pageUrl(import.meta.env.BASE_URL, '');
+---
+
+<Base title="Pisah PDF - NamaSementara" page="pisah">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="pisah" size={32} />Pisah PDF</h1>
+      <p class="intro"><a href={home}>← Beranda</a> <span>Ambil halaman yang kamu perlukan saja, jadi satu PDF baru.</span></p>
+
+      <DropZone accept=".pdf,application/pdf" label="Seret satu file PDF ke sini" button="Pilih file PDF" />
+
+      <p class="note-box" id="membuka" role="status" hidden></p>
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+
+      <div class="panel" id="kerja" hidden>
+        <div class="file">
+          <Icon name="berkas" size={48} />
+          <p><strong id="nama"></strong><span id="info"></span></p>
+        </div>
+        <p class="warning" id="satu" hidden>Alat ini mengolah satu file sekali jalan, jadi hanya file pertama yang dibuka.</p>
+        <p class="warning" id="formulir" hidden>File ini berisi formulir. Isiannya bisa hilang di PDF yang baru, jadi periksa lagi hasilnya.</p>
+        <p class="warning" id="besar" hidden>Filenya lebih dari 100 MB. Kamu tetap bisa lanjut, tapi prosesnya bisa lambat, terutama di HP.</p>
+        <p class="tip">Mau ambil banyak halaman berurutan? Klik halaman pertama, lalu tahan Shift dan klik halaman terakhir.</p>
+        <PageGrid label="Pilih halaman" />
+        <div class="finish" id="aksi">
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="semua">Pilih semua</button>
+          <button class="btn" type="button" id="unduh" disabled>Unduh PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/pisah';
+</script>
+
+<style>
+  .file {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .file strong,
+  .file span {
+    display: block;
+  }
+
+  .file strong {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+
+  .file span {
+    font-size: 1rem;
+  }
+
+  .tip {
+    margin: 0.9rem 0;
+  }
+
+  .panel :global(.cell) {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .panel :global(.cell:hover) {
+    background: var(--gloss-hover);
+  }
+
+  .panel :global(.cell.on) {
+    border-color: #0a59a3;
+    background: var(--gloss-hover);
+    box-shadow:
+      0 0 0 2px #0a59a3,
+      0 0 12px rgb(60 190 255 / 0.9);
+  }
+
+  .panel :global(.cell:focus-within:has(:focus-visible)) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .panel :global(.caption) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding-top: 0.45rem;
+  }
+
+  .panel :global(.caption input) {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #0a59a3;
+  }
+
+  /* Selalu kelihatan di bawah layar, supaya tidak perlu menggulir ratusan halaman untuk mengunduh. */
+  .finish {
+    position: sticky;
+    bottom: 0.5rem;
+    gap: 0.6rem 0.8rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #8fc1e2;
+    border-radius: 9px;
+    background: var(--gloss-white);
+    box-shadow: 0 2px 12px rgb(0 50 100 / 0.4);
+  }
+
+  .finish p {
+    flex: 1 1 8rem;
+  }
+
+  .finish.ok {
+    border-color: #7fb84e;
+    background: linear-gradient(180deg, #fbfff4, #e4f6cd);
+  }
+
+  /* Tombol Shift hanya ada di papan ketik. */
+  @media (hover: none) {
+    .tip {
+      display: none;
+    }
+
+    .panel :global(.pages) {
+      margin-top: 0.9rem;
+    }
+  }
+
+  @media (max-width: 559px) {
+    .tip {
+      display: none;
+    }
+
+    .panel :global(.pages) {
+      margin-top: 0.9rem;
+    }
+
+    /* Cukup nomornya, supaya tidak patah jadi dua baris. Pembaca layar tetap membaca "Halaman". */
+    .panel :global(.word) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .finish {
+      gap: 0.5rem;
+    }
+
+    .finish p {
+      flex-basis: 100%;
+    }
+
+    .finish .btn {
+      flex: 1 1 0;
+      padding-inline: 0.25rem;
+      white-space: nowrap;
+    }
+  }
+</style>

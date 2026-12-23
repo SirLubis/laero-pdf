@@ -1,10 +1,9 @@
 // Halaman Gabung PDF: daftar file, urutannya, lalu penggabungannya.
-import { downloadBytes, fileSize, isPdf, isTooLarge, moveItem } from '../lib/files';
-import { hasForm, loadPdf, mergePdfs, PdfError } from '../lib/pdf';
+import { downloadBytes, fileSize, isTooLarge, moveItem } from '../lib/files';
+import { hasForm, mergePdfs } from '../lib/pdf';
 import { onFiles } from './dropzone';
+import { openPdf, PROBLEMS, type Problem } from './open';
 import { makeSortable } from './sortable';
-
-type Problem = PdfError['kind'] | 'bukan-pdf' | 'hilang';
 
 interface Item {
   file: File;
@@ -15,12 +14,6 @@ interface Item {
 }
 
 const RESULT = 'gabungan.pdf';
-const PROBLEMS: Record<Problem, string> = {
-  terkunci: 'Dikunci kata sandi, jadi tidak bisa digabung. Simpan dulu salinannya tanpa kata sandi, lalu pilih salinan itu.',
-  rusak: 'File ini rusak atau tidak utuh. Coba unduh atau salin ulang file aslinya.',
-  'bukan-pdf': 'Ini bukan file PDF.',
-  hilang: 'File ini tidak bisa dibaca lagi, mungkin sudah dipindah atau diubah. Hapus dari daftar, lalu pilih ulang.',
-};
 const FORM = 'Berisi formulir. Isiannya bisa hilang setelah digabung, jadi periksa lagi hasilnya.';
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -83,21 +76,11 @@ function report(item: Item, problem: Problem) {
 
 async function read(item: Item) {
   if (!items.includes(item)) return;
-  if (!isPdf(item.file)) return report(item, 'bukan-pdf');
-  let bytes: Uint8Array;
-  try {
-    bytes = new Uint8Array(await item.file.arrayBuffer());
-  } catch {
-    return report(item, 'hilang');
-  }
-  try {
-    const doc = await loadPdf(bytes);
-    if (hasForm(doc)) part(item.row, 'catatan').textContent = FORM;
-    item.pages = doc.getPageCount();
-    part(item.row, 'info').textContent = `${item.pages} halaman, ${fileSize(item.file.size)}`;
-  } catch (error) {
-    report(item, error instanceof PdfError ? error.kind : 'rusak');
-  }
+  const opened = await openPdf(item.file);
+  if (typeof opened === 'string') return report(item, opened);
+  if (hasForm(opened.doc)) part(item.row, 'catatan').textContent = FORM;
+  item.pages = opened.doc.getPageCount();
+  part(item.row, 'info').textContent = `${item.pages} halaman, ${fileSize(item.file.size)}`;
 }
 
 function move(from: number, to: number) {

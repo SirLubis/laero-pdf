@@ -33,6 +33,19 @@ export async function mergePdfs(files: Uint8Array[]): Promise<Uint8Array> {
   return merged.save();
 }
 
+/** Mengambil halaman tertentu saja. Nomornya mulai dari 0, urutannya dipertahankan. */
+export async function extractPages(bytes: Uint8Array, indices: number[]): Promise<Uint8Array> {
+  const doc = await loadPdf(bytes);
+  const count = doc.getPageCount();
+  if (indices.length === 0) throw new RangeError('Belum ada halaman yang dipilih');
+  if (!indices.every((index) => Number.isInteger(index) && index >= 0 && index < count)) {
+    throw new RangeError('Halaman tidak ada di dalam file');
+  }
+  const result = await PDFDocument.create();
+  for (const page of await result.copyPages(doc, indices)) result.addPage(page);
+  return result.save();
+}
+
 /** Isian formulir bisa hilang saat halaman disalin, jadi pengguna perlu diberi tahu. */
 export function hasForm(doc: PDFDocument): boolean {
   return (doc.catalog.getAcroForm()?.getAllFields().length ?? 0) > 0;
