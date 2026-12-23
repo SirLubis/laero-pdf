@@ -1,4 +1,4 @@
-const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+export const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 /** '2026-12-24' menjadi '24 Desember 2026'. Tanggal yang tidak ada ditolak. */
 export function dateText(iso: string): string {

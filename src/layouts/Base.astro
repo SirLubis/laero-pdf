@@ -1,8 +1,7 @@
 ---
 // Kerangka yang dipakai semua halaman: latar, kepala situs, menu samping, dan kaki situs.
 import latar from '../assets/latar.webp';
-import Icon from '../components/Icon.astro';
-import Icons from '../components/Icons.astro';
+import Clock from '../components/Clock.astro';
 import SideMenu from '../components/SideMenu.astro';
 import type { ToolSlug } from '../data/tools';
 import { updates } from '../data/updates';
@@ -51,19 +50,19 @@ const csp = [
   </head>
   <body>
     <a class="skip" href="#isi">Langsung ke isi</a>
-    <div class="wallpaper" aria-hidden="true"></div>
-    <Icons />
+    <div class="wallpaper" aria-hidden="true">{Array.from({ length: 8 }, () => <i />)}</div>
 
     <div class="site">
       <div class="head">
         <header>
           <a class="brand" href={home}>
-            <Icon name="situs" size={72} />
+            <img class="icon" src={`${home}favicon.svg`} width="72" height="72" alt="" />
             <span>
               <span class="name">NamaSementara</span>
               <span class="slogan">Alat PDF gratis, langsung di perangkatmu</span>
             </span>
           </a>
+          <Clock />
           <button class="btn menu-button" type="button" popovertarget="menu">Menu</button>
         </header>
       </div>
@@ -75,10 +74,11 @@ const csp = [
         <main id="isi" tabindex="-1">
           <slot />
           <footer>
-            <span>
+            <p>
+              Terakhir diperbarui {dateText(updates[0].date)}<br />
               Foto dari Unsplash: Lumin Osity, zhao sky, Zulfugar Karimov, Chris Barbalis, Kasun Peiris, Bach Vu, dan Documerica
-            </span>
-            <span>Terakhir diperbarui {dateText(updates[0].date)}</span>
+            </p>
+            <a class="btn" href="#top">Ke atas</a>
           </footer>
         </main>
       </div>
@@ -109,14 +109,53 @@ const csp = [
     z-index: -1;
     height: 100vh;
     height: 100lvh;
+    overflow: hidden;
     background: var(--wallpaper) center / cover;
+  }
+
+  /* Gelembung yang naik pelan di kedua sisi halaman. */
+  .wallpaper i {
+    display: none;
+  }
+
+  @media (min-width: 1400px) and (prefers-reduced-motion: no-preference) {
+    .wallpaper i {
+      --sisi: calc((100vw - 1212px) / 2);
+      display: block;
+      position: absolute;
+      bottom: -80px;
+      left: calc(var(--sisi) * var(--x));
+      width: var(--besar);
+      aspect-ratio: 1;
+      background: url('../assets/gelembung.webp') center / contain;
+      animation: naik var(--lama) linear var(--mulai) infinite;
+    }
+
+    .wallpaper i:nth-child(1) { --x: 0.08; --besar: 46px; --lama: 24s; --mulai: -3s; }
+    .wallpaper i:nth-child(2) { --x: 0.52; --besar: 26px; --lama: 17s; --mulai: -9s; }
+    .wallpaper i:nth-child(3) { --x: 0.34; --besar: 34px; --lama: 29s; --mulai: -20s; }
+    .wallpaper i:nth-child(4) { --x: 0.02; --besar: 20px; --lama: 15s; --mulai: -12s; }
+    .wallpaper i:nth-child(5) { --x: 0.1; --besar: 38px; --lama: 26s; --mulai: -14s; }
+    .wallpaper i:nth-child(6) { --x: 0.5; --besar: 24px; --lama: 16s; --mulai: -5s; }
+    .wallpaper i:nth-child(7) { --x: 0.3; --besar: 48px; --lama: 31s; --mulai: -24s; }
+    .wallpaper i:nth-child(8) { --x: 0.04; --besar: 18px; --lama: 14s; --mulai: -8s; }
+
+    .wallpaper i:nth-child(n + 5) {
+      right: calc(var(--sisi) * var(--x));
+      left: auto;
+    }
+  }
+
+  @keyframes naik {
+    to {
+      transform: translateY(calc(-100lvh - 160px));
+    }
   }
 
   .site {
     width: min(1212px, 100% - 1.5rem);
     margin-inline: auto;
-    /* Ruang kosong di ujung halaman, supaya pemandangannya kelihatan utuh setelah digulir habis. */
-    padding-bottom: clamp(9rem, 30vh, 17rem);
+    padding-bottom: 1.5rem;
   }
 
   .head {
@@ -128,7 +167,7 @@ const csp = [
     align-items: center;
     justify-content: space-between;
     height: 112px;
-    padding: 0 1.4rem 0 2.9rem;
+    padding: 0 2.9rem;
     border: 1px solid rgb(255 255 255 / 0.75);
     border-bottom: 0;
     border-radius: 96px 96px 0 0;
@@ -139,6 +178,11 @@ const csp = [
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.95),
       inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  }
+
+  .icon {
+    display: block;
+    flex: none;
   }
 
   .brand {
@@ -191,21 +235,33 @@ const csp = [
     display: none;
   }
 
+  /* Bilah biru penutup, pasangan kepala situs. */
   footer {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 0.2rem 1.5rem;
-    padding: 0.5rem 1rem;
-    border: 1px solid rgb(74 140 190 / 0.6);
-    border-radius: 6px;
-    background: rgb(255 255 255 / 0.78);
-    color: #17405f;
+    gap: 1rem 1.5rem;
+    padding: 0.7rem 0.8rem 0.7rem 1.2rem;
+    border: 1px solid #083f74;
+    border-radius: 10px;
+    background:
+      radial-gradient(70% 60% at 50% 125%, rgb(110 232 255 / 0.75), transparent),
+      linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 9px),
+      linear-gradient(180deg, #0e5a9f, #064a90);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.4),
+      0 2px 8px rgb(0 50 100 / 0.3);
+    color: #fff;
     font-size: 1rem;
+    line-height: 1.5;
   }
 
-  /* Bola kaca di sisi kanan kepala situs, lihat scripts/latar.mjs. */
-  @media (min-width: 1000px) {
+  footer .btn {
+    flex: none;
+  }
+
+  /* Gelembung kaca di antara nama situs dan jam, lihat scripts/latar.mjs. */
+  @media (min-width: 1240px) {
     header {
       position: relative;
       overflow: hidden;
@@ -213,8 +269,8 @@ const csp = [
 
     header::after {
       position: absolute;
-      inset: 0 3.6rem 0 auto;
-      width: 320px;
+      inset: 0 24.5rem 0 auto;
+      width: 300px;
       background: url('../assets/kepala.webp') center / 100% auto no-repeat;
       content: '';
       pointer-events: none;
@@ -245,7 +301,8 @@ const csp = [
       position: sticky;
       top: calc(var(--head) + 0.9rem);
       align-self: start;
-      max-height: calc(100vh - var(--head) - 1.5rem);
+      /* Sisakan jarak ke ujung halaman, supaya menunya tidak terdorong ke balik kepala situs. */
+      max-height: calc(100vh - var(--head) - 4.2rem);
       overflow-y: auto;
       scrollbar-width: thin;
     }
@@ -279,7 +336,7 @@ const csp = [
       gap: 0.7rem;
     }
 
-    .brand :global(.icon) {
+    .brand .icon {
       width: 52px;
       height: 52px;
     }
@@ -320,7 +377,7 @@ const csp = [
       gap: 0.5rem;
     }
 
-    .brand :global(.icon) {
+    .brand .icon {
       width: 44px;
       height: 44px;
     }

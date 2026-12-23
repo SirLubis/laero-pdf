@@ -1,0 +1,115 @@
+---
+// Jam dan tanggal di kepala situs, mengikuti jam perangkat. Baru muncul setelah skripnya jalan.
+const ticks = Array.from({ length: 12 }, (_, i) => i);
+---
+
+<div class="clock" id="jam" hidden>
+  <p>
+    <span class="time" data-time></span>
+    <span class="today" data-today></span>
+  </p>
+  <svg viewBox="0 0 160 160" width="88" height="88" aria-hidden="true">
+    <defs>
+      <linearGradient id="jam-bingkai" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff"></stop>
+        <stop offset=".46" stop-color="#a9bccb"></stop>
+        <stop offset=".54" stop-color="#5f788c"></stop>
+        <stop offset="1" stop-color="#e8f1f7"></stop>
+      </linearGradient>
+      <radialGradient id="jam-muka" cx=".5" cy="1.02" r="1">
+        <stop offset="0" stop-color="#a8ecff"></stop>
+        <stop offset=".5" stop-color="#e9f7ff"></stop>
+        <stop offset="1" stop-color="#fff"></stop>
+      </radialGradient>
+      <linearGradient id="jam-kilau" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".95"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity=".15"></stop>
+      </linearGradient>
+    </defs>
+    <circle cx="80" cy="80" r="77" fill="url(#jam-bingkai)" stroke="#0b355c" stroke-width="2"></circle>
+    <circle cx="80" cy="80" r="64" fill="url(#jam-muka)" stroke="#33566f" stroke-width="2"></circle>
+    {
+      ticks.map((i) => (
+        <path d={i % 3 === 0 ? 'M80 21v13' : 'M80 21v7'} stroke="#1f4a6d" stroke-width={i % 3 === 0 ? 6 : 3} transform={`rotate(${i * 30} 80 80)`} />
+      ))
+    }
+    <path data-hand="hour" d="M75.5 90 77 47h6l1.5 43z" fill="#0e2c48"></path>
+    <path data-hand="minute" d="M76.5 93 78 28h4l1.5 65z" fill="#0e2c48"></path>
+    <path data-hand="second" d="M78.8 98V26h2.4v72z" fill="#e0230f"></path>
+    <circle cx="80" cy="80" r="6" fill="#0e2c48"></circle>
+    <path d="M80 18c32 0 57 21 61 50-17-8-38-11-61-11s-44 3-61 11c4-29 29-50 61-50z" fill="url(#jam-kilau)" opacity=".7"></path>
+  </svg>
+</div>
+
+<script>
+  import { handAngles, timeText, todayText } from '../lib/clock';
+
+  const clock = document.getElementById('jam');
+  if (clock) {
+    const time = clock.querySelector('[data-time]')!;
+    const today = clock.querySelector('[data-today]')!;
+    const hands = [...clock.querySelectorAll<SVGElement>('[data-hand]')];
+    const show = () => {
+      const now = new Date();
+      const angles = handAngles(now);
+      time.textContent = timeText(now);
+      today.textContent = todayText(now);
+      for (const hand of hands) hand.style.transform = `rotate(${angles[hand.dataset.hand as keyof typeof angles]}deg)`;
+    };
+    show();
+    clock.hidden = false;
+    setInterval(show, 1000);
+  }
+</script>
+
+<style>
+  .clock {
+    display: none;
+  }
+
+  /* Hanya di layar yang kepalanya cukup lebar. */
+  @media (min-width: 1000px) {
+    .clock:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+  }
+
+  p {
+    color: #fff;
+    text-align: right;
+    text-shadow: 0 1px 3px rgb(0 30 70 / 0.9);
+  }
+
+  .time,
+  .today {
+    display: block;
+  }
+
+  .time {
+    font-size: 1.875rem;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  .today {
+    font-size: 1rem;
+  }
+
+  svg {
+    display: block;
+    filter: drop-shadow(0 3px 5px rgb(0 25 60 / 0.55));
+  }
+
+  [data-hand] {
+    transform-origin: 80px 80px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-hand='second'] {
+      display: none;
+    }
+  }
+</style>

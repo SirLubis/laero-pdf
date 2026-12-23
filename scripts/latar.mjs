@@ -1,7 +1,7 @@
 // Menyusun latar, spanduk, dan hiasan kepala situs dari foto asli, lalu menambahkan matahari,
 // pantulan danau, dan bola kaca.
 //
-//   node scripts/latar.mjs <folder foto> [folder hasil] [latar|spanduk|kepala]
+//   node scripts/latar.mjs <folder foto> [folder hasil] [latar|spanduk|kepala|gelembung]
 //
 // Daftar foto, asal, dan lisensinya ada di docs/kredit-foto.md.
 // Cukup dijalankan kalau gambarnya mau diubah. Situs memakai gambar jadinya di src/assets.
@@ -372,21 +372,30 @@ if (wants('spanduk')) {
   await save(flat(banner), 'spanduk.webp', 84);
 }
 
-// ---------- Hiasan kepala situs: digambar di atas hitam dan putih, selisihnya jadi bagian tembus pandang ----------
-if (wants('kepala')) {
-  const EW = 640;
-  const EH = 224;
+// ---------- Gelembung tembus pandang ----------
+/** Digambar di atas hitam dan di atas putih; selisihnya menunjukkan bagian yang tembus pandang. */
+function clear(w, h, draw) {
   const [onBlack, onWhite] = [[0, 0, 0], [1, 1, 1]].map((fill) => {
-    const img = canvas(EW, EH, fill);
-    for (const [x, y, r] of [[486, 118, 84], [330, 146, 52], [386, 48, 24], [594, 58, 30], [226, 82, 24], [598, 186, 22], [150, 160, 32], [98, 70, 13], [262, 34, 10], [44, 140, 17], [404, 190, 14]]) orb(img, x, y, r, { body: 0.14 });
-    return img;
+    const img = canvas(w, h, fill);
+    draw(img);
+    return img.data;
   });
-  const head = Buffer.alloc(EW * EH * 4);
-  for (let i = 0; i < EW * EH; i++) {
-    const through = [0, 1, 2].reduce((sum, n) => sum + onWhite.data[i * 3 + n] - onBlack.data[i * 3 + n], 0) / 3;
+  const out = Buffer.alloc(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const through = [0, 1, 2].reduce((sum, n) => sum + onWhite[i * 3 + n] - onBlack[i * 3 + n], 0) / 3;
     const a = clamp(1 - through);
-    for (let n = 0; n < 3; n++) head[i * 4 + n] = Math.round(clamp(a > 0.004 ? onBlack.data[i * 3 + n] / a : 0) * 255);
-    head[i * 4 + 3] = Math.round(a * 255);
+    for (let n = 0; n < 3; n++) out[i * 4 + n] = Math.round(clamp(a > 0.004 ? onBlack[i * 3 + n] / a : 0) * 255);
+    out[i * 4 + 3] = Math.round(a * 255);
   }
-  await save(sharp(head, { raw: { width: EW, height: EH, channels: 4 } }), 'kepala.webp', 84);
+  return sharp(out, { raw: { width: w, height: h, channels: 4 } });
 }
+
+if (wants('kepala')) {
+  const list = [[486, 118, 84], [330, 146, 52], [386, 48, 24], [594, 58, 30], [226, 82, 24], [598, 186, 22], [150, 160, 32], [98, 70, 13], [262, 34, 10], [44, 140, 17], [404, 190, 14]];
+  const image = clear(640, 224, (img) => {
+    for (const [x, y, r] of list) orb(img, x, y, r, { body: 0.14 });
+  });
+  await save(image, 'kepala.webp', 84);
+}
+
+if (wants('gelembung')) await save(clear(160, 160, (img) => orb(img, 80, 80, 78, { body: 0.12 })), 'gelembung.webp', 84);

@@ -19,3 +19,5 @@ Menyebut pembuatnya tidak wajib, tapi tetap ditulis di kaki situs. Foto aslinya 
 
 Foto aslinya tidak disimpan di sini. Untuk menjalankan skripnya lagi, unduh semuanya ke satu folder dengan nama berkas di atas.
 Ukurannya: `kota`, `langit`, `gedung` 2400x1600; `pohon` 2400x1594; `palem` 1800x1200; `ikan` 1600x1067; `bumi` 1400x1011.
+
+Ikon di `src/assets/ikon` tidak memakai foto. Semuanya benda 3D buatan sendiri dari `scripts/ikon.mjs`.

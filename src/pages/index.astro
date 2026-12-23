@@ -7,10 +7,10 @@ import { dateText } from '../lib/date';
 import { pageUrl } from '../lib/url';
 
 const steps = [
-  ['Pilih alatnya', 'Klik salah satu alat, lalu seret file ke halaman atau pilih dari perangkatmu.'],
-  ['Atur sesukamu', 'Ubah urutannya atau pilih halaman yang kamu perlukan.'],
-  ['Unduh hasilnya', 'File baru tersimpan di perangkatmu. File aslinya tidak berubah.'],
-];
+  ['folder', 'Pilih alatnya', 'Klik salah satu alat, lalu seret file ke halaman atau pilih dari perangkatmu.'],
+  ['pensil', 'Atur sesukamu', 'Ubah urutannya atau pilih halaman yang kamu perlukan.'],
+  ['unduh', 'Unduh hasilnya', 'File baru tersimpan di perangkatmu. File aslinya tidak berubah.'],
+] as const;
 
 const checks = [
   [
@@ -22,6 +22,16 @@ const checks = [
     'Halaman ini memasang aturan yang membuat browser menolak koneksi ke alamat lain. Mau memeriksa sendiri di komputer? Tekan F12, lalu lihat tab Network atau Jaringan.',
   ],
   ['Ada akun, iklan, atau pelacak?', 'Tidak ada ketiganya.'],
+];
+
+const questions = [
+  ['Apakah gratis?', 'Ya. Tidak perlu daftar, dan tidak ada batas berapa kali kamu memakainya.'],
+  [
+    'Berapa besar file yang bisa diolah?',
+    'Tidak ada batas pasti, tergantung memori perangkatmu. Kalau totalnya lebih dari 100 MB, akan muncul peringatan karena prosesnya bisa lambat.',
+  ],
+  ['Bagaimana dengan PDF yang dikunci kata sandi?', 'Belum bisa diolah. Simpan dulu salinannya tanpa kata sandi, lalu pakai salinan itu.'],
+  ['Bisa dipakai di HP?', 'Bisa. Di HP, urutan file dan halaman diatur lewat tombol naik dan turun.'],
 ];
 ---
 
@@ -44,7 +54,7 @@ const checks = [
             return (
               <li>
                 <Tag class="tool" href={isReady ? pageUrl(import.meta.env.BASE_URL, tool.slug) : undefined}>
-                  <Icon name={tool.slug} size={80} />
+                  <Icon name={tool.slug} size={104} />
                   <span>
                     <span class="caption">{tool.title}</span>
                     <span class="about">{tool.description}</span>
@@ -61,11 +71,12 @@ const checks = [
 
   <section class="glass" id="cara-pakai">
     <div class="glass-in">
-      <h2 class="bar">Cara Pakai</h2>
+      <h2 class="bar"><Icon name="panduan" size={32} />Cara Pakai</h2>
       <ol class="steps">
         {
-          steps.map(([name, text]) => (
+          steps.map(([icon, name, text]) => (
             <li>
+              <Icon name={icon} size={92} />
               <strong>{name}</strong>
               {text}
             </li>
@@ -77,9 +88,9 @@ const checks = [
 
   <section class="glass" id="keamanan">
     <div class="glass-in">
-      <h2 class="bar">Kenapa Filemu Aman</h2>
+      <h2 class="bar"><Icon name="aman" size={32} />Kenapa Filemu Aman</h2>
       <div class="safety">
-        <Icon name="aman" size={80} />
+        <Icon name="aman" size={136} />
         <dl>
           {
             checks.map(([question, answer]) => (
@@ -94,9 +105,25 @@ const checks = [
     </div>
   </section>
 
+  <section class="glass" id="tanya">
+    <div class="glass-in">
+      <h2 class="bar"><Icon name="tanya" size={32} />Tanya Jawab</h2>
+      <div class="questions">
+        {
+          questions.map(([question, answer]) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
   <section class="glass" id="kabar">
     <div class="glass-in">
-      <h2 class="bar">Kabar Terbaru</h2>
+      <h2 class="bar"><Icon name="kabar" size={32} />Kabar Terbaru</h2>
       <ul class="news">
         {
           updates.map((update) => (
@@ -209,18 +236,22 @@ const checks = [
 
   .steps li {
     position: relative;
-    padding-left: 3.4rem;
     counter-increment: langkah;
+    text-align: center;
+  }
+
+  .steps :global(.icon) {
+    margin: 0 auto 0.3rem;
   }
 
   .steps li::before {
     display: grid;
     position: absolute;
-    top: 0.1rem;
-    left: 0;
+    top: 0;
+    left: calc(50% - 78px);
     place-items: center;
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     border: 1px solid #0a4a83;
     border-radius: 50%;
     background:
@@ -265,6 +296,62 @@ const checks = [
 
   dd {
     margin: 0;
+  }
+
+  /* ---------- Tanya Jawab ---------- */
+  .questions {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+  }
+
+  details {
+    border: 1px solid #8fc1e2;
+    border-radius: 7px;
+    background: #fff;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.35rem 0.9rem;
+    border-radius: 6px;
+    background: var(--gloss-white);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.95);
+    color: var(--link);
+    font-size: 1.0625rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::before {
+    flex: none;
+    width: 0;
+    border: 6px solid transparent;
+    border-right-width: 0;
+    border-left: 9px solid currentColor;
+    content: '';
+  }
+
+  details[open] summary::before {
+    rotate: 90deg;
+  }
+
+  summary:hover,
+  details[open] summary {
+    background: var(--gloss-hover);
+    color: #06294a;
+  }
+
+  details p {
+    max-width: 74ch;
+    padding: 0.6rem 1rem 0.8rem 2.35rem;
   }
 
   /* ---------- Kabar Terbaru ---------- */

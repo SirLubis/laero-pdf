@@ -6,6 +6,7 @@ export interface Update {
 
 /** Kabar di beranda, yang terbaru di atas. Isi hanya dengan perubahan yang benar-benar terjadi. */
 export const updates: Update[] = [
+  { date: '2026-12-24', text: 'Semua ikon diganti jadi ikon 3D mengilap. Ada juga jam di atas dan bagian Tanya Jawab.' },
   { date: '2026-12-24', text: 'Tampilan situs diganti ke gaya Frutiger Aero, lengkap dengan danau, gedung kaca, dan ikan di dalam gelembung.' },
   { date: '2026-12-23', text: 'Situs mulai dibuat. Beranda jadi lebih dulu, alat-alatnya menyusul satu per satu.' },
 ];

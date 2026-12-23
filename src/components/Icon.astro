@@ -1,15 +1,19 @@
 ---
+// Ikon situs: gambar 3D buatan scripts/ikon.mjs.
+import type { ImageMetadata } from 'astro';
 import type { ToolSlug } from '../data/tools';
 
 interface Props {
-  name: ToolSlug | 'situs' | 'aman' | 'rumah' | 'panduan' | 'kabar';
+  name: ToolSlug | 'aman' | 'folder' | 'kabar' | 'panduan' | 'pensil' | 'rumah' | 'tanya' | 'unduh';
   size: number;
 }
 
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/ikon/*.webp', { eager: true });
 const { name, size } = Astro.props;
+const image = files[`../assets/ikon/${name}.webp`].default;
 ---
 
-<svg class="icon" width={size} height={size} aria-hidden="true"><use href={`#ikon-${name}`}></use></svg>
+<img class="icon" src={image.src} width={size} height={size} alt="" decoding="async" />
 
 <style>
   .icon {

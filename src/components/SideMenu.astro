@@ -31,6 +31,7 @@ const groups = [
     items: [
       { icon: 'panduan', label: 'Cara pakai', href: `${home}#cara-pakai`, active: false },
       { icon: 'aman', label: 'Keamanan', href: `${home}#keamanan`, active: false },
+      { icon: 'tanya', label: 'Tanya jawab', href: `${home}#tanya`, active: false },
       { icon: 'kabar', label: 'Kabar situs', href: `${home}#kabar`, active: false },
     ],
   },
@@ -47,12 +48,12 @@ const groups = [
             <li>
               {item.href ? (
                 <a href={item.href} aria-current={item.active ? 'page' : undefined}>
-                  <Icon name={item.icon} size={24} />
+                  <Icon name={item.icon} size={28} />
                   {item.label}
                 </a>
               ) : (
                 <span class="soon">
-                  <Icon name={item.icon} size={24} />
+                  <Icon name={item.icon} size={28} />
                   {item.label}
                   <span class="hint">(segera hadir)</span>
                 </span>
@@ -146,15 +147,11 @@ const groups = [
     font-weight: 600;
   }
 
-  /* Alat yang belum jadi: lebih redup, tanpa tautan. */
+  /* Alat yang belum jadi: latarnya datar, tanpa tautan. */
   .soon {
     border-color: #c3d7e4;
     background: rgb(255 255 255 / 0.72);
     color: #4b6275;
-  }
-
-  .soon :global(.icon) {
-    opacity: 0.6;
   }
 
   .hint {
