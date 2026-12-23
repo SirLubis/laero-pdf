@@ -118,10 +118,10 @@ const checks = [
     min-height: 196px;
     padding: 1.2rem 2rem 1.4rem;
     border: 1px solid #0b4377;
-    border-radius: 4px;
+    border-radius: 6px;
     /* Sisi tulisan digelapkan supaya huruf putihnya selalu jelas. */
     background:
-      linear-gradient(90deg, rgb(3 66 138 / 0.86) 440px, rgb(3 82 160 / 0) 860px),
+      linear-gradient(90deg, rgb(3 66 138 / 0.72) 400px, rgb(3 82 160 / 0) 640px),
       url('../assets/spanduk.webp') right center / cover;
     color: #fff;
     text-shadow: 0 1px 4px rgb(0 28 60 / 0.75);
@@ -159,10 +159,12 @@ const checks = [
     height: 100%;
     min-height: 118px;
     padding: 0.7rem 1rem;
-    border: 1px solid #a9cde6;
-    border-radius: 5px;
+    border: 1px solid #8fc1e2;
+    border-radius: 9px;
     background: var(--gloss-white);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.95),
+      0 1px 4px rgb(0 70 130 / 0.2);
     color: var(--text);
     line-height: 1.4;
     text-decoration: none;
@@ -222,9 +224,11 @@ const checks = [
     border: 1px solid #0a4a83;
     border-radius: 50%;
     background:
-      radial-gradient(70% 34% at 50% 17%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1) 96%, transparent),
-      radial-gradient(circle at 50% 110%, #5fd0f7, #125fa3 60%);
-    box-shadow: 0 2px 4px rgb(0 50 100 / 0.4);
+      radial-gradient(64% 36% at 50% 18%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12) 97%, transparent),
+      radial-gradient(circle at 50% 112%, #7ff0ff, #1f8bd0 34%, #0c559b 66%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.4),
+      0 2px 5px rgb(0 60 120 / 0.45);
     color: #fff;
     font-size: 1.25rem;
     font-weight: 600;
@@ -278,6 +282,14 @@ const checks = [
     color: var(--link);
   }
 
+  @media (max-width: 999px) {
+    .banner {
+      background:
+        linear-gradient(90deg, rgb(3 66 138 / 0.78) 500px, rgb(3 82 160 / 0) 700px),
+        url('../assets/spanduk.webp') right center / cover;
+    }
+  }
+
   @media (max-width: 799px) {
     .steps {
       grid-template-columns: minmax(0, 1fr);
@@ -297,10 +309,11 @@ const checks = [
 
     .banner {
       min-height: 0;
-      padding: 1.3rem 1.1rem 4rem;
+      /* Pemandangannya di bawah tulisan, tidak di belakangnya. */
+      padding: 1.3rem 1.1rem 7.6rem;
       background:
-        linear-gradient(180deg, rgb(3 74 150 / 0.88) calc(100% - 4rem), rgb(3 82 160 / 0)),
-        url('../assets/spanduk.webp') right center / cover;
+        linear-gradient(180deg, rgb(3 82 160) calc(100% - 8.6rem), rgb(3 82 160 / 0) calc(100% - 6rem)),
+        url('../assets/spanduk.webp') right bottom / auto 140px no-repeat;
     }
 
     .banner p {
