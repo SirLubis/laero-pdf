@@ -1,4 +1,5 @@
 // Alur bersama alat yang mengolah satu PDF: buka file, tampilkan pratinjau, lalu unduh hasilnya.
+import type { PDFDocument } from '@cantoo/pdf-lib';
 import { downloadBytes, fileSize, isTooLarge } from '../lib/files';
 import { hasForm } from '../lib/pdf';
 import { renderThumbnails } from '../lib/thumbnails';
@@ -24,11 +25,11 @@ interface Steps {
   /** Dipanggil begitu file baru dipilih, sebelum isinya dibaca. */
   opening?: () => void;
   /** Dipanggil sebelum pratinjau dibuat: buang sisa file sebelumnya. */
-  reset: () => void;
-  /** Membungkus tiap pratinjau, misalnya dengan tombol. */
-  wrap: (page: HTMLElement, index: number) => HTMLElement;
+  reset?: () => void;
+  /** Membungkus tiap pratinjau, misalnya dengan tombol. Kosongkan kalau alatnya tidak memakai pratinjau. */
+  wrap?: (page: HTMLElement, index: number) => HTMLElement;
   /** Dipanggil setelah semua halaman ada di layar, dengan isi filenya. */
-  ready: (bytes: Uint8Array) => void;
+  ready: (bytes: Uint8Array, doc: PDFDocument) => void;
 }
 
 export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): void {
@@ -57,10 +58,10 @@ export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): vo
     find('formulir')?.toggleAttribute('hidden', !hasForm(opened.doc));
     find('besar').hidden = !isTooLarge([file.size]);
     find('satu').hidden = files.length === 1;
-    reset();
+    reset?.();
     work.hidden = false;
     try {
-      await renderThumbnails(opened.bytes, grid, wrap);
+      if (wrap) await renderThumbnails(opened.bytes, grid, wrap);
     } catch {
       if (mine !== turn) return;
       opening.hidden = true;
@@ -71,7 +72,7 @@ export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): vo
     if (mine !== turn) return;
     bytes = opened.bytes;
     opening.hidden = true;
-    ready(opened.bytes);
+    ready(opened.bytes, opened.doc);
     work.scrollIntoView({ block: 'start' });
   });
 }

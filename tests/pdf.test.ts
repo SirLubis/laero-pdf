@@ -1,6 +1,6 @@
-import { degrees, PDFDocument } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument, PDFName } from '@cantoo/pdf-lib';
 import { expect, test } from 'vitest';
-import { extractPages, hasForm, loadPdf, mergePdfs, organizePdf } from '../src/lib/pdf';
+import { extractPages, hasForm, isSigned, loadPdf, mergePdfs, organizePdf } from '../src/lib/pdf';
 
 /** PDF uji: lebar tiap halaman dibuat berbeda supaya urutannya bisa dikenali. */
 async function pdf(...widths: number[]): Promise<Uint8Array> {
@@ -100,4 +100,12 @@ test('rencana kosong atau halaman yang tidak ada ditolak', async () => {
   const doc = await pdf(100, 200);
   await expect(organizePdf(doc, [])).rejects.toThrow(RangeError);
   await expect(organizePdf(doc, [{ index: 2, rotate: 0 }])).rejects.toThrow(RangeError);
+});
+
+test('PDF yang ditandatangani secara digital dikenali', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage();
+  expect(isSigned(doc)).toBe(false);
+  doc.getForm().acroForm.dict.set(PDFName.of('SigFlags'), doc.context.obj(3));
+  expect(isSigned(doc)).toBe(true);
 });

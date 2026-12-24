@@ -351,6 +351,15 @@ const icons = {
       thing(puff(arrow, 0.06, 0.12), GREEN, { at: [0.74, 0.66, 0.2], turn: [-6, -14, 0], sheen: gel(-0.05, 0.4, 0.6) }),
     ];
   },
+  async kompres() {
+    const push = join(box2(0.2, 0.3, 0.04), (x, y) => arrowHead(0.46)(x, -y - 0.12));
+    const arrow = (at, side) => thing(puff((x, y) => push(y * side, -x * side), 0.07, 0.13), ORANGE, { at, turn: [-6, 0, 0], sheen: gel(0.02, 0.42, 0.6) });
+    return [
+      paper(pdfFace, { at: [0, 0.12, -0.2], turn: [-6, 0, 0] }),
+      arrow([-0.78, -0.42, 0.45], 1),
+      arrow([0.78, -0.42, 0.45], -1),
+    ];
+  },
   async berkas() {
     const pdf = await skin(
       page(`${text([[52, 140], [80, 120]])}<rect x="0" y="130" width="300" height="130" fill="url(#m)"/><text x="150" y="226" text-anchor="middle" font-size="92" font-weight="700" fill="#fff" font-family="Segoe UI, Arial, sans-serif">PDF</text>${text([[292, 232], [320, 180]])}`),

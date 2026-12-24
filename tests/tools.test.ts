@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { tools } from '../src/data/tools';
 
-test('beranda menampilkan lima alat dengan urutan tetap', () => {
-  expect(tools.map((t) => t.slug)).toEqual(['gabung', 'pisah', 'atur', 'jpg-ke-pdf', 'pdf-ke-jpg']);
+test('beranda menampilkan enam alat dengan urutan tetap', () => {
+  expect(tools.map((t) => t.slug)).toEqual(['gabung', 'pisah', 'atur', 'jpg-ke-pdf', 'pdf-ke-jpg', 'kompres']);
 });

@@ -1,4 +1,4 @@
-import { degrees, EncryptedPDFError, PDFDocument } from '@cantoo/pdf-lib';
+import { degrees, EncryptedPDFError, PDFDocument, PDFName, PDFNumber } from '@cantoo/pdf-lib';
 
 /** Alasan sebuah PDF tidak bisa diolah. */
 export type PdfProblem = 'terkunci' | 'rusak';
@@ -69,4 +69,10 @@ async function copySelected(bytes: Uint8Array, indices: number[]): Promise<PDFDo
 /** Isian formulir bisa hilang saat halaman disalin, jadi pengguna perlu diberi tahu. */
 export function hasForm(doc: PDFDocument): boolean {
   return (doc.catalog.getAcroForm()?.getAllFields().length ?? 0) > 0;
+}
+
+/** Tanda tangan digital tidak berlaku lagi begitu isi filenya berubah. */
+export function isSigned(doc: PDFDocument): boolean {
+  const flags = doc.catalog.getAcroForm()?.dict.lookup(PDFName.of('SigFlags'));
+  return flags instanceof PDFNumber && (flags.asNumber() & 1) === 1;
 }

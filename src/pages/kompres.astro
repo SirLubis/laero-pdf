@@ -1,0 +1,59 @@
+---
+import Choice from '../components/Choice.astro';
+import DropZone from '../components/DropZone.astro';
+import FileInfo from '../components/FileInfo.astro';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+import '../styles/alat.css';
+
+const home = pageUrl(import.meta.env.BASE_URL, '');
+---
+
+<Base title="Kompres PDF - LAero PDF" page="kompres">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="kompres" size={32} />Kompres PDF</h1>
+      <p class="intro"><a href={home}>← Beranda</a> <span>Kecilkan ukuran PDF. Paling terasa untuk PDF hasil scan atau berisi foto.</span></p>
+
+      <DropZone accept=".pdf,application/pdf" label="Seret satu file PDF ke sini" button="Pilih file PDF" />
+
+      <p class="note-box" id="membuka" role="status" hidden></p>
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+
+      <div class="panel" id="kerja" hidden>
+        <FileInfo keepsForm />
+        <p class="warning" id="tanda" hidden>File ini ditandatangani secara digital. Tanda tangannya tidak berlaku lagi di file yang baru, jadi simpan juga file aslinya.</p>
+        <div class="choice">
+          <Choice legend="Hasil" name="tingkat" options={[['seimbang', 'Seimbang'], ['kecil', 'Paling kecil']]} />
+        </div>
+        <p class="about">Hanya gambar di dalamnya yang dikecilkan. Tulisannya tetap tajam dan bisa disalin.</p>
+        <div class="finish box" id="aksi">
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="kompres">Kompres</button>
+          <button class="btn" type="button" id="batal" hidden>Batalkan</button>
+          <button class="btn" type="button" id="unduh" hidden>Unduh PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/kompres';
+</script>
+
+<style>
+  .choice,
+  .about {
+    margin-top: 0.9rem;
+  }
+
+  .error {
+    scroll-margin-block: 1rem;
+  }
+
+  #ringkasan {
+    font-size: 1.125rem;
+  }
+</style>
