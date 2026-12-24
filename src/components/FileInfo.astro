@@ -4,7 +4,7 @@
 import Icon from './Icon.astro';
 
 interface Props {
-  /** Hasil alat ini tetap memuat isian formulir, jadi peringatannya tidak perlu. */
+  /** Hasil alat ini tetap memuat isian formulir. Yang perlu diperingatkan hanya tanda tangan digitalnya. */
   keepsForm?: boolean;
 }
 ---
@@ -16,7 +16,11 @@ interface Props {
 </div>
 <p class="warning" id="satu" hidden>Alat ini mengolah satu file sekali jalan, jadi hanya file pertama yang dibuka.</p>
 {
-  !Astro.props.keepsForm && (
+  Astro.props.keepsForm ? (
+    <p class="warning" id="tanda" hidden>
+      File ini ditandatangani secara digital. Tanda tangannya tidak berlaku lagi di file yang baru, jadi simpan juga file aslinya.
+    </p>
+  ) : (
     <p class="warning" id="formulir" hidden>
       File ini berisi formulir. Isiannya bisa hilang di PDF yang baru, jadi periksa lagi hasilnya.
     </p>

@@ -1,8 +1,10 @@
 // Halaman Nomor halaman: atur nomornya, lihat pratinjaunya, lalu unduh.
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
-import { labelFor, labelSpot, numberPdf, visibleArea, type Numbering, type Position, type Style } from '../lib/numbering';
-import { isSigned } from '../lib/pdf';
+import { labelFor, labelSpot, numberPdf, type Numbering, type Position, type Style } from '../lib/numbering';
+import { visibleArea } from '../lib/stamp';
+import { drawPart } from '../lib/thumbnails';
 import { find } from './dom';
+import { pageRange } from './page-range';
 import { onSinglePdf, savePdf } from './single';
 
 /** Tinggi potongan halaman di contoh besar, dalam poin untuk halaman A4. */
@@ -12,12 +14,11 @@ const bar = find('aksi');
 const summary = find('ringkasan');
 const wrong = find('salah');
 const save = find<HTMLButtonElement>('unduh');
-const from = find<HTMLInputElement>('dari');
-const to = find<HTMLInputElement>('sampai');
 const first = find<HTMLInputElement>('awal');
 const sample = find('contoh');
 const caption = sample.querySelector('figcaption')!;
 const frame = sample.querySelector<HTMLElement>('.sample')!;
+const range = pageRange();
 
 let spots: HTMLElement[] = [];
 /** Ukuran tiap halaman seperti yang terlihat di layar. */
@@ -34,18 +35,13 @@ function read(): Numbering {
   return {
     position: checked('letak') as Position,
     style: checked('gaya') as Style,
-    from: from.valueAsNumber,
-    to: to.valueAsNumber,
     first: first.valueAsNumber,
+    ...range.read(),
   };
 }
 
-function problem(numbering: Numbering): string {
-  const count = sizes.length;
-  if (!from.checkValidity() || !to.checkValidity()) return `Isi nomor halaman dari 1 sampai ${count}.`;
-  if (numbering.from > numbering.to) return 'Halaman awalnya lebih besar dari halaman akhirnya.';
-  if (!first.checkValidity()) return 'Isi angka mulainya dengan 1 sampai 99999.';
-  return '';
+function problem(): string {
+  return range.problem() || (first.checkValidity() ? '' : 'Isi angka mulainya dengan 1 sampai 99999.');
 }
 
 function placeSpots(numbering: Numbering | undefined) {
@@ -85,13 +81,7 @@ async function drawSample(numbering: Numbering) {
   frame.style.height = `${Math.round(shownHeight * zoom) + 2}px`;
   try {
     if (drawn?.key !== key) {
-      const page = await preview.getPage(numbering.from);
-      const natural = page.getViewport({ scale: 1 }).width;
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round((room / zoom) * scale);
-      canvas.height = Math.round(shownHeight * scale);
-      const viewport = page.getViewport({ scale: (scale * width) / natural, offsetX: -left * scale, offsetY: -top * scale });
-      await page.render({ canvas, viewport }).promise;
+      const canvas = await drawPart(preview, numbering.from, width, { left, top, width: room / zoom, height: shownHeight }, scale);
       if (mine !== turn) return;
       drawn = { key, canvas };
     }
@@ -114,7 +104,7 @@ async function drawSample(numbering: Numbering) {
 
 function show(message?: string) {
   const numbering = read();
-  const error = problem(numbering);
+  const error = problem();
   wrong.textContent = error;
   save.disabled = error !== '';
   bar.classList.toggle('ok', message !== undefined);
@@ -161,10 +151,8 @@ onSinglePdf({
   ready(_, doc, pages) {
     preview = pages;
     sizes = doc.getPages().map(visibleArea);
-    find('tanda').hidden = !isSigned(doc);
-    from.max = to.max = String(sizes.length);
-    from.value = first.value = '1';
-    to.value = String(sizes.length);
+    range.start(sizes.length);
+    first.value = '1';
     show();
   },
 });
@@ -176,7 +164,7 @@ let width = 0;
 new ResizeObserver(() => {
   if (frame.clientWidth === width || frame.clientWidth === 0) return;
   width = frame.clientWidth;
-  if (preview && !problem(read())) void drawSample(read());
+  if (preview && !problem()) void drawSample(read());
 }).observe(frame);
 
 save.addEventListener('click', async () => {

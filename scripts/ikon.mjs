@@ -375,6 +375,23 @@ const icons = {
       button(await badge(3, '#ffa526', '#d96400'), 0.84),
     ];
   },
+  async watermark() {
+    const marked = await skin(
+      page(`${lines}<text x="150" y="250" text-anchor="middle" font-size="96" font-weight="700" fill="#e02a1c" opacity=".8" font-family="Segoe UI, Arial, sans-serif" transform="rotate(-35 150 218)">DRAF</text>`),
+      W,
+      H,
+    );
+    // Stempel karet: alas merah, leher, dan gagang bulat.
+    const place = { at: [0.72, -0.5, 0.65], turn: [-8, 0, -14] };
+    const part = (f, y) => (p) => f([p[0], p[1] - y, p[2]]);
+    const neck = cone(0.24, 0.2, 0.1);
+    return [
+      paper(marked, { at: [-0.18, 0.12, -0.25], turn: [-6, 8, 5] }),
+      thing(part(puff(box2(0.46, 0.13, 0.06), 0.16, 0.06), -0.36), RED, { ...place, sheen: gel(-0.34, -0.22, 0.4) }),
+      thing(part(([x, y, z]) => neck([y, x, z]), -0.02), STEEL, { ...place, metal: 0.7, glow: 0.1 }),
+      thing(part(ball(0.25), 0.36), RED, place),
+    ];
+  },
   async berkas() {
     const pdf = await skin(
       page(`${text([[52, 140], [80, 120]])}<rect x="0" y="130" width="300" height="130" fill="url(#m)"/><text x="150" y="226" text-anchor="middle" font-size="92" font-weight="700" fill="#fff" font-family="Segoe UI, Arial, sans-serif">PDF</text>${text([[292, 232], [320, 180]])}`),

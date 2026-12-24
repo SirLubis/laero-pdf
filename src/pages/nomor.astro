@@ -4,6 +4,7 @@ import DropZone from '../components/DropZone.astro';
 import FileInfo from '../components/FileInfo.astro';
 import Icon from '../components/Icon.astro';
 import PageGrid from '../components/PageGrid.astro';
+import PageRange from '../components/PageRange.astro';
 import PositionPicker from '../components/PositionPicker.astro';
 import Base from '../layouts/Base.astro';
 import { pageUrl } from '../lib/url';
@@ -25,18 +26,14 @@ const home = pageUrl(import.meta.env.BASE_URL, '');
 
       <div class="panel" id="kerja" hidden>
         <FileInfo keepsForm />
-        <p class="warning" id="tanda" hidden>File ini ditandatangani secara digital. Tanda tangannya tidak berlaku lagi di file yang baru, jadi simpan juga file aslinya.</p>
 
         <div class="settings">
           <PositionPicker />
           <div class="rest">
             <Choice legend="Gaya" name="gaya" options={[['angka', '1, 2, 3'], ['romawi', 'i, ii, iii'], ['kata', 'Halaman 1'], ['dari', '1 dari 10']]} />
             <div class="numbers">
-              <p>
-                <label for="dari">Dari halaman</label> <input class="field" type="number" id="dari" min="1" step="1" required aria-describedby="salah" />
-                <label for="sampai">sampai</label> <input class="field" type="number" id="sampai" min="1" step="1" required aria-describedby="salah" />
-              </p>
-              <p><label for="awal">Mulai dari angka</label> <input class="field" type="number" id="awal" min="1" max="99999" step="1" required aria-describedby="salah" /></p>
+              <PageRange />
+              <p class="range"><label for="awal">Mulai dari angka</label> <input class="field" type="number" id="awal" min="1" max="99999" step="1" required aria-describedby="salah" /></p>
             </div>
             <p class="wrong" id="salah" role="status"></p>
             <p>Sampulnya tidak perlu nomor? Isi "Dari halaman" dengan 2.</p>
@@ -62,40 +59,10 @@ const home = pageUrl(import.meta.env.BASE_URL, '');
 </script>
 
 <style>
-  .settings {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 1.6rem;
-    margin-top: 0.9rem;
-  }
-
-  .rest {
-    display: grid;
-    flex: 1 1 18rem;
-    align-content: start;
-    gap: 0.9rem;
-    min-width: 0;
-  }
-
   .numbers {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem 1.6rem;
-  }
-
-  .numbers p {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.5rem;
-  }
-
-  .numbers label {
-    font-weight: 600;
-  }
-
-  .numbers .field {
-    width: 5rem;
   }
 
   figure {

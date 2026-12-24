@@ -101,3 +101,21 @@ async function drawPage(doc: PDFDocumentProxy, number: number, size: number): Pr
   page.cleanup();
   return canvas;
 }
+
+/** Menggambar sebagian halaman. Ukurannya dalam poin seperti yang terlihat, `pageWidth` = lebar seluruh halamannya. */
+export async function drawPart(
+  doc: PDFDocumentProxy,
+  number: number,
+  pageWidth: number,
+  { left, top, width, height }: { left: number; top: number; width: number; height: number },
+  scale: number,
+): Promise<HTMLCanvasElement> {
+  const page = await doc.getPage(number);
+  const natural = page.getViewport({ scale: 1 }).width;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const viewport = page.getViewport({ scale: (scale * pageWidth) / natural, offsetX: -left * scale, offsetY: -top * scale });
+  await page.render({ canvas, viewport }).promise;
+  return canvas;
+}

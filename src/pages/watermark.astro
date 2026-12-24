@@ -1,0 +1,178 @@
+---
+import Choice from '../components/Choice.astro';
+import DropZone from '../components/DropZone.astro';
+import FileInfo from '../components/FileInfo.astro';
+import Icon from '../components/Icon.astro';
+import PageGrid from '../components/PageGrid.astro';
+import PageRange from '../components/PageRange.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+import { MAX_LENGTH } from '../lib/watermark';
+import '../styles/alat.css';
+
+const base = import.meta.env.BASE_URL;
+const examples = ['DRAF', 'RAHASIA', 'SALINAN'];
+---
+
+<Base title="Watermark - LAero PDF" page="watermark">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="watermark" size={32} />Watermark</h1>
+      <p class="intro"><a href={pageUrl(base, '')}>← Beranda</a> <span>Beri tulisan samar di atas halaman PDF, misalnya DRAF.</span></p>
+
+      <DropZone accept=".pdf,application/pdf" label="Seret satu file PDF ke sini" button="Pilih file PDF" />
+
+      <p class="note-box" id="membuka" role="status" hidden></p>
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+
+      <div class="panel" id="kerja" hidden>
+        <FileInfo keepsForm />
+
+        <div class="settings">
+          <div class="rest">
+            <div>
+              <label class="name" for="tulisan">Tulisan</label>
+              <input class="field" type="text" id="tulisan" value={examples[0]} maxlength={MAX_LENGTH} autocomplete="off" aria-describedby="salah" />
+              <p class="quick" id="cepat">{examples.map((text) => <button type="button">{text}</button>)}</p>
+            </div>
+            <Choice legend="Susunan" name="susunan" options={[['miring', 'Miring besar'], ['tengah', 'Mendatar'], ['berulang', 'Berulang']]} />
+            <Choice legend="Warna" name="warna" options={[['abu', 'Abu-abu'], ['merah', 'Merah'], ['biru', 'Biru']]} />
+            <div class="strength">
+              <label class="name" for="jelas">Kejelasan</label>
+              <div>
+                <input class="slider" type="range" id="jelas" min="10" max="70" step="5" value="25" />
+                <p class="ends" aria-hidden="true"><span>Samar</span><span>Jelas</span></p>
+              </div>
+            </div>
+            <PageRange />
+            <p class="wrong" id="salah" role="status"></p>
+          </div>
+
+          <figure id="contoh">
+            <figcaption></figcaption>
+            <div class="sample"></div>
+          </figure>
+        </div>
+
+        <p class="note-box">
+          Untuk salinan KTP atau ijazah, tulis keperluannya, misalnya "Hanya untuk lamaran kerja", lalu pilih Berulang. Watermark masih bisa dihapus dengan
+          aplikasi edit PDF, jadi ubah hasilnya jadi gambar lewat <a href={pageUrl(base, 'pdf-ke-jpg')}>PDF ke JPG</a> supaya menyatu.
+        </p>
+
+        <PageGrid label="Pratinjau semua halaman" />
+        <div class="finish stick" id="aksi">
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="unduh">Unduh PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/watermark';
+</script>
+
+<style>
+  .name {
+    font-weight: 600;
+  }
+
+  #tulisan {
+    display: block;
+    width: 100%;
+    margin-top: 0.3rem;
+  }
+
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+
+  .quick button {
+    min-height: 44px;
+    padding: 0.2rem 0.9rem;
+    border: 1px solid #8fc1e2;
+    border-radius: 8px;
+    background: var(--gloss-white);
+    color: var(--link);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .quick button:hover {
+    border-color: #3c95cf;
+    background: var(--gloss-hover);
+  }
+
+  .strength {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+  }
+
+  .strength .name {
+    line-height: 44px;
+  }
+
+  .strength div {
+    flex: 1 1 12rem;
+  }
+
+  figure {
+    flex: 0 1 300px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  figcaption {
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+
+  /* Ukurannya tetap untuk semua bentuk halaman, supaya tombol di bawahnya tidak melompat. */
+  .sample {
+    display: grid;
+    place-items: center;
+    height: 400px;
+  }
+
+  .sample :global(canvas) {
+    display: block;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(20 70 110 / 0.35),
+      0 2px 6px rgb(0 50 100 / 0.35);
+  }
+
+  /* Watermark di pratinjau kecil: satu gambar per ukuran halaman, dipasang tepat di atas halamannya. */
+  #kerja :global(.sheet) {
+    display: block;
+    position: relative;
+  }
+
+  #kerja :global(.mark) {
+    position: absolute;
+    background-size: 100% 100%;
+    opacity: var(--strength);
+    pointer-events: none;
+  }
+
+  #kerja :global(.caption) {
+    display: block;
+    padding-top: 0.45rem;
+    text-align: center;
+  }
+
+  @media (max-width: 559px) {
+    figure {
+      flex-basis: 100%;
+    }
+
+    .sample {
+      height: 360px;
+    }
+  }
+</style>

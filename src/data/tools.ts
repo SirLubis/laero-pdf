@@ -1,4 +1,4 @@
-export type ToolSlug = 'gabung' | 'pisah' | 'atur' | 'jpg-ke-pdf' | 'pdf-ke-jpg' | 'kompres' | 'nomor';
+export type ToolSlug = 'gabung' | 'pisah' | 'atur' | 'jpg-ke-pdf' | 'pdf-ke-jpg' | 'kompres' | 'nomor' | 'watermark';
 
 export interface Tool {
   slug: ToolSlug;
@@ -42,5 +42,10 @@ export const tools: Tool[] = [
     slug: 'nomor',
     title: 'Nomor halaman',
     description: 'Beri nomor di tiap halaman PDF.',
+  },
+  {
+    slug: 'watermark',
+    title: 'Watermark',
+    description: 'Beri tulisan samar seperti DRAF di PDF.',
   },
 ];

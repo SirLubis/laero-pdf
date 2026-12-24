@@ -2,7 +2,7 @@
 import type { PDFDocument } from '@cantoo/pdf-lib';
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
 import { downloadBytes, fileSize, isTooLarge } from '../lib/files';
-import { hasForm } from '../lib/pdf';
+import { hasForm, isSigned } from '../lib/pdf';
 import { renderThumbnails } from '../lib/thumbnails';
 import { find } from './dom';
 import { onFiles } from './dropzone';
@@ -27,13 +27,15 @@ interface Steps {
   opening?: () => void;
   /** Dipanggil sebelum pratinjau dibuat: buang sisa file sebelumnya. */
   reset?: () => void;
+  /** Menyiapkan hal lain yang diperlukan `ready`. */
+  prepare?: () => Promise<void>;
   /** Membungkus tiap pratinjau, misalnya dengan tombol. Kosongkan kalau alatnya tidak memakai pratinjau. */
   wrap?: (page: HTMLElement, index: number) => HTMLElement;
   /** Dipanggil setelah semua halaman ada di layar, dengan isi filenya. `preview` hanya ada kalau `wrap` diisi. */
   ready: (bytes: Uint8Array, doc: PDFDocument, preview: PDFDocumentProxy | undefined) => void;
 }
 
-export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): void {
+export function onSinglePdf({ opening: started, reset, prepare, wrap, ready }: Steps): void {
   onFiles(async (files) => {
     if (files.length === 0) return;
     const mine = ++turn;
@@ -55,14 +57,17 @@ export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): vo
 
     find('nama').textContent = file.name;
     find('info').textContent = `${opened.doc.getPageCount()} halaman, ${fileSize(file.size)}`;
-    // Tidak ada di alat yang hasilnya tetap memuat isian formulir.
+    // Hanya salah satunya yang ada, tergantung alatnya.
     find('formulir')?.toggleAttribute('hidden', !hasForm(opened.doc));
+    find('tanda')?.toggleAttribute('hidden', !isSigned(opened.doc));
     find('besar').hidden = !isTooLarge([file.size]);
     find('satu').hidden = files.length === 1;
     reset?.();
     work.hidden = false;
     let preview: PDFDocumentProxy | undefined;
     try {
+      await prepare?.();
+      if (mine !== turn) return;
       if (wrap) preview = await renderThumbnails(opened.bytes, grid, wrap);
     } catch {
       if (mine !== turn) return;

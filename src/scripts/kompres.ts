@@ -2,7 +2,6 @@
 import { createCompressor, type Compress, type Outcome } from '../lib/compress';
 import { openImage } from '../lib/encode';
 import { downloadBytes, fileSize } from '../lib/files';
-import { isSigned } from '../lib/pdf';
 import { find } from './dom';
 import { onSinglePdf } from './single';
 import { sizePicker } from './size-picker';
@@ -41,11 +40,10 @@ function reset(message = 'Atur ukurannya, lalu tekan Kompres.') {
 
 onSinglePdf({
   opening: reset,
-  ready(bytes, doc) {
+  ready(bytes) {
     original = bytes.length;
     compress = createCompressor(bytes, openImage);
     picker.start(original);
-    find('tanda').hidden = !isSigned(doc);
     reset();
   },
 });
