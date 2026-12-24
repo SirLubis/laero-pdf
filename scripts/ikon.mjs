@@ -392,6 +392,23 @@ const icons = {
       thing(part(ball(0.25), 0.36), RED, place),
     ];
   },
+  async 'tanda-tangan'() {
+    const signed = await skin(
+      page(`${title}${text([[112, 232], [140, 206], [168, 150]])}<path d="M52 292c22-58 48-78 52-58s-26 74-14 74 28-56 42-56-6 48 8 48 20-40 34-40 2 36 16 36 22-18 50-22" fill="none" stroke="#0b3fae" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 340h212" stroke="#8ea6bd" stroke-width="6"/>`),
+      W,
+      H,
+    );
+    // Pena: badan biru, cincin perak, dan mata pena emas. Sumbunya x, ujungnya di kiri.
+    const place = { at: [0.62, 0.16, 0.55], turn: [0, -14, 52] };
+    const slide = (f, x) => (p) => f([p[0] - x, p[1], p[2]]);
+    const shine = ([x, y]) => 0.55 * smooth(0.01, 0.05, y) * smooth(0.11, 0.07, y) * smooth(-0.5, -0.4, x);
+    return [
+      paper(signed, { at: [-0.2, 0.06, -0.25], turn: [-6, 10, 4] }),
+      thing(join(slide(cone(0.52, 0.13, 0.15), 0.2), slide(ball(0.15), 0.72)), BLUE, { ...place, sheen: shine }),
+      thing(slide(cone(0.05, 0.14, 0.145), -0.35), STEEL, { ...place, metal: 0.8, glow: 0.1 }),
+      thing(slide(cone(0.17, 0.018, 0.11), -0.56), hex('#f2b21b'), { ...place, metal: 0.5, glow: 0.3 }),
+    ];
+  },
   async berkas() {
     const pdf = await skin(
       page(`${text([[52, 140], [80, 120]])}<rect x="0" y="130" width="300" height="130" fill="url(#m)"/><text x="150" y="226" text-anchor="middle" font-size="92" font-weight="700" fill="#fff" font-family="Segoe UI, Arial, sans-serif">PDF</text>${text([[292, 232], [320, 180]])}`),

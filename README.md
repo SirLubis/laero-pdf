@@ -14,6 +14,7 @@ Alat PDF bertema Frutiger Aero yang bekerja langsung di browser: https://sirlubi
 - **Kompres PDF**: kecilkan ukuran PDF dengan mengecilkan gambar di dalamnya.
 - **Nomor halaman**: beri nomor di tiap halaman PDF.
 - **Watermark**: beri tulisan samar di atas halaman PDF.
+- **Tanda tangan**: gambar tanda tangan atau ambil dari foto, lalu taruh di PDF.
 
 PDF yang dikunci kata sandi belum bisa diolah. Setelah pernah dibuka sekali, situsnya bisa dipakai tanpa internet.
 

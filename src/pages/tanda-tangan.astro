@@ -1,0 +1,334 @@
+---
+import Choice from '../components/Choice.astro';
+import DropZone from '../components/DropZone.astro';
+import FileInfo from '../components/FileInfo.astro';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+import '../styles/alat.css';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title="Tanda tangan - LAero PDF" page="tanda-tangan">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="tanda-tangan" size={32} />Tanda tangan</h1>
+      <p class="intro"><a href={pageUrl(base, '')}>← Beranda</a> <span>Tanda tangani surat atau formulir PDF tanpa mencetaknya.</span></p>
+
+      <DropZone accept=".pdf,application/pdf" label="Seret satu file PDF ke sini" button="Pilih file PDF" />
+
+      <p class="note-box" id="membuka" role="status" hidden></p>
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+
+      <div class="panel" id="kerja" hidden>
+        <FileInfo keepsForm />
+        <p class="small">
+          Ini gambar tanda tangan, bukan tanda tangan elektronik bersertifikat atau e-meterai. Tanda tanganmu tidak disimpan, jadi hilang begitu halaman ini
+          ditutup.
+        </p>
+
+        <div class="settings">
+          <div class="rest make">
+            <Choice legend="Cara" name="cara" options={[['gambar', 'Gambar'], ['foto', 'Dari foto']]} />
+
+            <div class="way" id="cara-gambar">
+              <div class="pad">
+                <canvas id="papan" role="img" aria-label="Kotak untuk menggambar tanda tangan"></canvas>
+                <p id="ajakan" aria-hidden="true">Tanda tangan di sini</p>
+              </div>
+              <p class="keys">
+                <button class="key" type="button" id="urungkan">Urungkan</button>
+                <button class="key" type="button" id="kosongkan">Hapus semua</button>
+              </p>
+              <Choice legend="Tinta" name="tinta" options={[['hitam', 'Hitam'], ['biru', 'Biru']]} />
+            </div>
+
+            <div class="way" id="cara-foto" hidden>
+              <p>Foto tanda tanganmu di kertas putih, dari dekat dan di tempat terang.</p>
+              <p class="choose">
+                <input class="hidden" type="file" id="pilih-foto" accept="image/jpeg,image/png" />
+                <label class="key" for="pilih-foto">Pilih foto</label>
+              </p>
+              <p id="foto-proses" role="status" hidden>Membaca foto…</p>
+              <p class="wrong" id="foto-gagal" role="status"></p>
+              <div id="rapikan" hidden>
+                <div class="pad" id="hasil-foto"></div>
+                <label class="name" for="kebersihan">Rapikan</label>
+                <input class="slider" type="range" id="kebersihan" min="0" max="100" value="35" />
+                <p class="ends" aria-hidden="true"><span>Lebih tebal</span><span>Lebih bersih</span></p>
+              </div>
+            </div>
+
+            <button class="btn" type="button" id="pasang" disabled>Taruh di halaman ini</button>
+          </div>
+
+          <div class="view">
+            <div class="turn" id="pindah" hidden>
+              <button class="key" type="button" id="sebelumnya" aria-label="Halaman sebelumnya">‹</button>
+              <p><label for="ke-halaman">Halaman</label> <input class="field" type="number" id="ke-halaman" min="1" step="1" /> dari <span id="jumlah"></span></p>
+              <button class="key" type="button" id="berikutnya" aria-label="Halaman berikutnya">›</button>
+            </div>
+            <div class="paper" id="lembar" role="group" aria-label="Halaman PDF" tabindex="-1"></div>
+          </div>
+        </div>
+
+        <div class="finish stick" id="aksi" hidden>
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="unduh">Unduh PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/tanda-tangan';
+</script>
+
+<style>
+  .make {
+    flex: 1 1 17rem;
+  }
+
+  .view {
+    flex: 1.7 1 26rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 1000px) {
+    .settings {
+      flex-wrap: nowrap;
+    }
+  }
+
+  /* Halaman PDF bisa panjang, jadi kotak gambarnya ikut turun saat digulir. */
+  @media (min-width: 1000px) and (min-height: 680px) {
+    .make {
+      position: sticky;
+      top: calc(var(--head) + 0.9rem);
+      align-self: start;
+    }
+  }
+
+  .way,
+  #rapikan {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .pad {
+    display: grid;
+    position: relative;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 2;
+    border: 1px solid #5f9fc9;
+    border-radius: 8px;
+    /* Garis bantu, seperti di formulir kertas. */
+    background: linear-gradient(#b9d3e4, #b9d3e4) 50% 76% / 86% 1px no-repeat #fff;
+    box-shadow: inset 0 2px 3px rgb(0 60 110 / 0.18);
+  }
+
+  .pad canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    cursor: crosshair;
+    /* Goresan jari tidak boleh ikut menggulir halaman. */
+    touch-action: none;
+  }
+
+  #ajakan {
+    color: var(--text-soft);
+    pointer-events: none;
+  }
+
+  #hasil-foto {
+    background: #fff;
+  }
+
+  #hasil-foto :global(img) {
+    position: absolute;
+    inset: 6%;
+    width: 88%;
+    height: 88%;
+    object-fit: contain;
+  }
+
+  .keys {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  #pilih-foto:focus-visible + label {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .choose {
+    position: relative;
+  }
+
+  .small {
+    margin-top: 0.7rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .turn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.7rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .turn .field {
+    width: 5rem;
+    margin-inline: 0.2rem;
+  }
+
+  .turn .key {
+    min-width: 44px;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .turn p {
+    white-space: nowrap;
+  }
+
+  /* Di layar sempit cukup "1 dari 300", supaya tetap satu baris. */
+  @media (max-width: 559px) {
+    .turn {
+      flex-wrap: nowrap;
+      gap: 0.3rem;
+    }
+
+    .turn .field {
+      width: 4.2rem;
+    }
+
+    .turn label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  .paper {
+    position: relative;
+    width: 100%;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(20 70 110 / 0.35),
+      0 2px 8px rgb(0 50 100 / 0.4);
+  }
+
+  .paper:focus {
+    outline: none;
+  }
+
+  .paper :global(.page),
+  .paper :global(.page canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .paper :global(.page) {
+    color: var(--text-soft);
+    text-align: center;
+  }
+
+  .paper :global(.placed) {
+    position: absolute;
+    outline: 1px dashed rgb(10 89 163 / 0.45);
+    outline-offset: 3px;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    scroll-margin: 9rem 0 7rem;
+  }
+
+  .paper :global(.placed.on) {
+    outline: 2px solid #1b86d6;
+  }
+
+  .paper :global(.placed:focus-visible) {
+    outline: 3px solid var(--focus);
+  }
+
+  .paper :global(.placed img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Pegangan dan tombol hapus: tampak kecil, tapi daerah sentuhnya 44 piksel. */
+  .paper :global(.grip),
+  .paper :global(.cross) {
+    display: none;
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    touch-action: none;
+  }
+
+  .paper :global(.on > .grip),
+  .paper :global(.on > .cross) {
+    display: grid;
+    place-items: center;
+  }
+
+  .paper :global(.grip) {
+    right: -26px;
+    bottom: -26px;
+    cursor: nwse-resize;
+  }
+
+  .paper :global(.cross) {
+    top: -26px;
+    right: -26px;
+    cursor: pointer;
+  }
+
+  .paper :global(.grip)::before,
+  .paper :global(.cross)::before {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid #053c74;
+    border-radius: 50%;
+    background: var(--gloss-blue);
+    box-shadow: 0 1px 3px rgb(0 40 80 / 0.5);
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1;
+    content: '';
+  }
+
+  .paper :global(.cross)::before {
+    border-color: #7d1208;
+    background: linear-gradient(180deg, #d8402f 0%, #c02617 47%, #a51204 48%, #c42a1a 100%);
+    content: '×';
+  }
+</style>

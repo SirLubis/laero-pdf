@@ -23,6 +23,8 @@ function fail(text: string) {
 }
 
 interface Steps {
+  /** Ditawari file lain selagi alatnya sudah terbuka. Kembalikan `true` kalau filenya sudah dipakai, jadi tidak dibuka sebagai PDF. */
+  takeOther?: (file: File) => boolean;
   /** Dipanggil begitu file baru dipilih, sebelum isinya dibaca. */
   opening?: () => void;
   /** Dipanggil sebelum pratinjau dibuat: buang sisa file sebelumnya. */
@@ -35,9 +37,10 @@ interface Steps {
   ready: (bytes: Uint8Array, doc: PDFDocument, preview: PDFDocumentProxy | undefined) => void;
 }
 
-export function onSinglePdf({ opening: started, reset, prepare, wrap, ready }: Steps): void {
+export function onSinglePdf({ takeOther, opening: started, reset, prepare, wrap, ready }: Steps): void {
   onFiles(async (files) => {
     if (files.length === 0) return;
+    if (!work.hidden && takeOther?.(files[0])) return;
     const mine = ++turn;
     const file = files[0];
     failed.hidden = true;

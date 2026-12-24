@@ -33,7 +33,7 @@ const examples = ['DRAF', 'RAHASIA', 'SALINAN'];
             <div>
               <label class="name" for="tulisan">Tulisan</label>
               <input class="field" type="text" id="tulisan" value={examples[0]} maxlength={MAX_LENGTH} autocomplete="off" aria-describedby="salah" />
-              <p class="quick" id="cepat">{examples.map((text) => <button type="button">{text}</button>)}</p>
+              <p class="quick" id="cepat">{examples.map((text) => <button class="key" type="button">{text}</button>)}</p>
             </div>
             <Choice legend="Susunan" name="susunan" options={[['miring', 'Miring besar'], ['tengah', 'Mendatar'], ['berulang', 'Berulang']]} />
             <Choice legend="Warna" name="warna" options={[['abu', 'Abu-abu'], ['merah', 'Merah'], ['biru', 'Biru']]} />
@@ -89,22 +89,6 @@ const examples = ['DRAF', 'RAHASIA', 'SALINAN'];
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-top: 0.4rem;
-  }
-
-  .quick button {
-    min-height: 44px;
-    padding: 0.2rem 0.9rem;
-    border: 1px solid #8fc1e2;
-    border-radius: 8px;
-    background: var(--gloss-white);
-    color: var(--link);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .quick button:hover {
-    border-color: #3c95cf;
-    background: var(--gloss-hover);
   }
 
   .strength {

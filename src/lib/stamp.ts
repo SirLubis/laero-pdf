@@ -1,5 +1,6 @@
-// Menambah tulisan di atas halaman PDF tanpa mengubah isi lamanya. Dipakai Nomor halaman dan Watermark.
-import { PDFArray, PDFDict, PDFName, PDFNumber, type PDFFont, type PDFObject, type PDFPage, type PDFRef, type StandardFonts } from '@cantoo/pdf-lib';
+// Menambah tulisan atau gambar di atas halaman PDF tanpa mengubah isi lamanya.
+// Dipakai Nomor halaman, Watermark, dan Tanda tangan.
+import { PDFArray, PDFDict, PDFName, PDFNumber, type PDFDocument, type PDFFont, type PDFPage, type PDFRef, type StandardFonts } from '@cantoo/pdf-lib';
 import { loadPdf } from './pdf';
 
 /** Halaman pertama dan terakhir yang diolah, dihitung dari 1. */
@@ -36,13 +37,39 @@ function toPage({ box, turn, unit }: ReturnType<typeof visibleArea>): string {
   return short(one, 0, 0, one, box.x, box.y);
 }
 
-/** Mendaftarkan huruf atau efek untuk halaman ini. Daftarnya sering dipakai bersama banyak halaman, jadi cukup ditambah sekali. */
-function addResource({ node, doc: { context } }: PDFPage, kind: 'Font' | 'ExtGState', name: string, value: PDFObject) {
+/**
+ * Mendaftarkan huruf, efek, atau gambar untuk halaman ini, lalu mengembalikan namanya.
+ * Daftarnya sering dipakai bersama banyak halaman, jadi benda yang sama cukup didaftarkan sekali.
+ * Nama yang sudah dipakai benda lain, misalnya hasil alat ini sebelumnya, tidak pernah ditimpa.
+ */
+export function addResource({ node, doc: { context } }: PDFPage, kind: 'Font' | 'ExtGState' | 'XObject', name: string, value: PDFRef): string {
   let resources = node.Resources();
   if (!resources) node.set(PDFName.of('Resources'), (resources = context.obj({})));
   let list = resources.lookupMaybe(PDFName.of(kind), PDFDict);
   if (!list) resources.set(PDFName.of(kind), (list = context.obj({})));
-  if (!list.has(PDFName.of(name))) list.set(PDFName.of(name), value);
+  for (let i = 1; ; i++) {
+    const free = `${name}${i}`;
+    const taken = list.get(PDFName.of(free));
+    if (!taken) list.set(PDFName.of(free), value);
+    if (!taken || taken === value) return free;
+  }
+}
+
+/** Alat untuk menambah perintah gambar di atas halaman. Titiknya seperti yang terlihat di layar, dihitung dari kiri bawah. */
+export function stamper({ context }: PDFDocument) {
+  const [before, after] = [context.register(context.stream('q')), context.register(context.stream('Q'))];
+  /** Halaman yang ukurannya sama sering berisi cap yang sama persis, jadi cukup disimpan sekali. */
+  const stamps = new Map<string, PDFRef>();
+  return (page: PDFPage, drawing: string) => {
+    const content = `q ${toPage(visibleArea(page))} cm ${drawing} Q`;
+    let stamp = stamps.get(content);
+    if (!stamp) stamps.set(content, (stamp = context.register(context.flateStream(content))));
+    const old = page.node.Contents();
+    const oldRef = page.node.get(PDFName.of('Contents'));
+    // Isi lama diapit q dan Q, supaya skala dan warnanya tidak terbawa ke cap.
+    const contents = old instanceof PDFArray ? old.asArray() : old && oldRef ? [oldRef] : [];
+    page.node.set(PDFName.of('Contents'), context.obj([before, ...contents, after, stamp]));
+  };
 }
 
 interface Style {
@@ -67,29 +94,14 @@ export async function stampPages(
   }
   const { context } = doc;
   const font = await doc.embedFont(fontType);
-  // Namanya khas dan mengikuti isinya, supaya tidak bentrok dengan milik filenya atau hasil alat ini sebelumnya.
-  const fontName = `LAero${fontType}`;
-  const effectName = `LAeroSamar${Math.round(opacity * 1000)}`;
   const effect = context.register(context.obj({ Type: 'ExtGState', ca: opacity }));
-  const [before, after] = [context.register(context.stream('q')), context.register(context.stream('Q'))];
-  /** Halaman yang ukurannya sama sering berisi cap yang sama persis, jadi cukup disimpan sekali. */
-  const stamps = new Map<string, PDFRef>();
-
+  const stamp = stamper(doc);
   for (const [index, page] of doc.getPages().entries()) {
     if (index + 1 < from || index + 1 > to) continue;
-    const area = visibleArea(page);
-    const drawing = draw({ number: index + 1, width: area.width, height: area.height }, font, fontName);
-    const content = `q ${toPage(area)} cm ${opacity < 1 ? `/${effectName} gs ` : ''}${drawing} Q`;
-    let stamp = stamps.get(content);
-    if (!stamp) stamps.set(content, (stamp = context.register(context.flateStream(content))));
-
-    addResource(page, 'Font', fontName, font.ref);
-    if (opacity < 1) addResource(page, 'ExtGState', effectName, effect);
-    const old = page.node.Contents();
-    const oldRef = page.node.get(PDFName.of('Contents'));
-    // Isi lama diapit q dan Q, supaya skala dan warnanya tidak terbawa ke cap.
-    const contents = old instanceof PDFArray ? old.asArray() : old && oldRef ? [oldRef] : [];
-    page.node.set(PDFName.of('Contents'), context.obj([before, ...contents, after, stamp]));
+    const { width, height } = visibleArea(page);
+    const fontName = addResource(page, 'Font', 'LAeroHuruf', font.ref);
+    const faint = opacity < 1 ? `/${addResource(page, 'ExtGState', 'LAeroSamar', effect)} gs ` : '';
+    stamp(page, faint + draw({ number: index + 1, width, height }, font, fontName));
   }
   return doc.save({ rewrite: true, updateFieldAppearances: false });
 }

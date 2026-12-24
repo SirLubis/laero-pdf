@@ -45,6 +45,32 @@
   clip-path: inset(50%);
 }
 
+/* Tombol kecil untuk hal tambahan. */
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0.2rem 0.9rem;
+  border: 1px solid #8fc1e2;
+  border-radius: 8px;
+  background: var(--gloss-white);
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.key:hover {
+  border-color: #3c95cf;
+  background: var(--gloss-hover);
+}
+
+.key:disabled {
+  border-color: #b4c3ce;
+  background: #eef2f5;
+  color: #566675;
+  cursor: not-allowed;
+}
+
 /* Kotak isian angka. */
 .field {
   min-height: 44px;
