@@ -1,15 +1,55 @@
 // Menyimpan situs di perangkat supaya bisa dibuka tanpa internet. Yang disimpan hanya berkas situs,
-// bukan file pengguna. VERSION dan FILES diisi oleh scripts/tanpa-internet.mjs saat situs dibangun.
+// bukan file pengguna. VERSION, PACK, dan FILES diisi oleh scripts/tanpa-internet.mjs saat situs dibangun.
 const PREFIX = 'laero-pdf-';
 const NAME = PREFIX + VERSION;
 /** Kalau internet lambat sekali, salinan di perangkat dipakai setelah sekian milidetik. */
 const PATIENCE = 3000;
 
 self.addEventListener('install', (event) => {
-  // `integrity` membuat browser menolak salinan lama atau rusak. Kalau satu saja gagal, dicoba lagi lain kali.
-  const requests = FILES.map(([url, integrity]) => new Request(url, { integrity, cache: 'reload' }));
-  event.waitUntil(caches.open(NAME).then((cache) => cache.addAll(requests)));
+  event.waitUntil(save());
 });
+
+/** Menyimpan semua berkas. Kalau satu saja gagal, versi ini tidak dipakai dan dicoba lagi lain kali. */
+async function save() {
+  const cache = await caches.open(NAME);
+  // Yang isinya tidak berubah disalin dari simpanan lama, tidak diunduh lagi.
+  const missing = [];
+  await Promise.all(
+    FILES.map(async ([url, integrity]) => {
+      const old = await caches.match(url, { ignoreVary: true });
+      if (old && (await fingerprint(old.clone())) === integrity) await cache.put(url, old);
+      else missing.push([url, integrity]);
+    }),
+  );
+  const packed = ([url]) => url.startsWith(new URL('pdfjs/', self.registration.scope).pathname);
+  const single = missing.filter((file) => !packed(file));
+  await Promise.all(single.map(async (file) => cache.put(file[0], await download(file))));
+  if (missing.some(packed)) await unpack(cache);
+}
+
+/** `integrity` membuat browser menolak salinan yang lama atau rusak. */
+async function download([url, integrity]) {
+  // Yang baru saja diunduh halaman dipakai lagi. Kalau salinan itu ternyata lama, ambil yang baru dari server.
+  const response = await fetch(url, { integrity }).catch(() => fetch(url, { integrity, cache: 'reload' }));
+  if (!response.ok) throw new Error(`${url} gagal diunduh`);
+  return response;
+}
+
+async function fingerprint(response) {
+  const hash = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+  return `sha256-${btoa(String.fromCharCode(...new Uint8Array(hash)))}`;
+}
+
+/** Berkas PDF.js dikirim dalam satu paket, lihat pack() di scripts/tanpa-internet.mjs. */
+async function unpack(cache) {
+  const data = new Uint8Array(await (await download(PACK)).arrayBuffer());
+  let start = data.indexOf(10) + 1;
+  for (const [url, length] of JSON.parse(new TextDecoder().decode(data.subarray(0, start)))) {
+    const type = url.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+    await cache.put(url, new Response(data.slice(start, start + length), { headers: { 'Content-Type': type } }));
+    start += length;
+  }
+}
 
 // Versi baru baru menggantikan versi lama setelah semua tab situs ini ditutup,
 // jadi berkas yang masih dipakai tab lama tidak hilang di tengah pekerjaan.

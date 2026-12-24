@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { offlineFiles } from '../scripts/tanpa-internet.mjs';
+import { offlineFiles, pack } from '../scripts/tanpa-internet.mjs';
 
 let dir: string;
 const put = (name: string, text: string) => {
@@ -43,4 +43,16 @@ test('nama versi hanya berubah kalau isi situs berubah', () => {
   expect(offlineFiles(dir, '/laero-pdf').version).toBe(first);
   put('gabung/index.html', 'gabung baru');
   expect(offlineFiles(dir, '/laero-pdf').version).not.toBe(first);
+});
+
+test('berkas PDF.js digabung jadi satu paket, supaya kunjungan pertama tidak mengunduh ratusan berkas', () => {
+  put('pdfjs/cmaps/a.bcmap', 'huruf');
+  put('pdfjs/wasm/b.wasm', 'mesin é');
+  const packed = Buffer.from(pack(dir, '/laero-pdf', offlineFiles(dir, '/laero-pdf').files));
+  const end = packed.indexOf('\n');
+  expect(JSON.parse(packed.subarray(0, end).toString())).toEqual([
+    ['/laero-pdf/pdfjs/cmaps/a.bcmap', 5],
+    ['/laero-pdf/pdfjs/wasm/b.wasm', 8],
+  ]);
+  expect(packed.subarray(end + 1).toString()).toBe('hurufmesin é');
 });
