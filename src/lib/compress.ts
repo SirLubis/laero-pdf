@@ -15,23 +15,47 @@ import { imageSizes } from './image-usage';
 import { shrink } from './images';
 import { loadPdf } from './pdf';
 
-export type Level = 'seimbang' | 'kecil';
-
-/** `dpi` = titik per inci saat gambarnya tampil di halaman. */
-const LEVELS: Record<Level, { dpi: number; quality: number }> = {
-  seimbang: { dpi: 150, quality: 0.75 },
-  kecil: { dpi: 110, quality: 0.65 },
-};
+/** Tingkat mutu dari yang paling kecil. `dpi` = titik per inci saat gambarnya tampil di halaman. */
+const LEVELS = [
+  { dpi: 50, quality: 0.35 },
+  { dpi: 75, quality: 0.5 },
+  { dpi: 110, quality: 0.65 },
+  { dpi: 150, quality: 0.75 },
+  { dpi: 200, quality: 0.82 },
+  { dpi: 300, quality: 0.9 },
+];
+/** Di bawah ini tulisan di hasil scan mulai sulit dibaca. */
+const CLEAR_DPI = 100;
 const POINTS = 72;
 /** Gambar baru dipakai kalau paling besar segini dari aslinya. Kalau tidak, mutunya turun tanpa hasil berarti. */
 const WORTH = 0.9;
 /** Sama, tapi untuk seluruh filenya. */
 const WORTH_FILE = 0.97;
+/** Hasil sebesar ini dari ukuran yang diminta sudah dianggap pas. */
+const CLOSE = 0.9;
+const MAX_TRIES = 4;
 
 /** Gambar yang siap dibaca: JPEG utuh, atau titik-titik warnanya. */
 export type Source = { jpeg: Uint8Array<ArrayBuffer> } | { rgba: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
-/** Mengubah gambar jadi JPEG dengan ukuran dan mutu tertentu. */
-export type Encode = (source: Source, width: number, height: number, quality: number) => Promise<Uint8Array>;
+/** Membuka gambar sekali, lalu bisa dijadikan JPEG berkali-kali dengan ukuran dan mutu berbeda. */
+export type OpenImage = (source: Source) => Promise<{
+  encode: (width: number, height: number, quality: number) => Promise<Uint8Array>;
+  close: () => void;
+}>;
+
+export interface Outcome {
+  /** Kosong kalau file ini tidak bisa dibuat lebih kecil. */
+  bytes?: Uint8Array;
+  /** Ukuran yang diminta tercapai. Kalau tidak, `bytes` adalah hasil terkecil yang bisa dibuat. */
+  reached: boolean;
+  /** Ada gambar yang mungkin jadi buram. */
+  blurry: boolean;
+  /** PDF ini berisi gambar. */
+  images: boolean;
+}
+/** Dipanggil sebelum tiap gambar, dengan urutannya dihitung dari 1. */
+export type Progress = (step: 'ukur' | 'kecilkan', nth: number, total: number) => void;
+export type Compress = (target: number, signal: AbortSignal, progress: Progress) => Promise<Outcome>;
 
 const name = (text: string) => PDFName.of(text);
 const number = (dict: PDFDict, key: string) => {
@@ -160,56 +184,151 @@ function readImage(stream: PDFRawStream): { source: Source; width: number; heigh
   return source && { source, width, height, count };
 }
 
+interface Item {
+  ref: PDFRef;
+  stream: PDFRawStream;
+  shown: { width: number; height: number };
+}
+
+/** Tingkat di antara dua tingkat LEVELS, misalnya 2,5. */
+function levelAt(position: number): { dpi: number; quality: number } {
+  const low = LEVELS[Math.floor(position)];
+  const high = LEVELS[Math.ceil(position)];
+  const part = position % 1;
+  return { dpi: low.dpi * (high.dpi / low.dpi) ** part, quality: low.quality + (high.quality - low.quality) * part };
+}
+
 /**
- * Hasilnya kosong kalau file ini tidak bisa dibuat lebih kecil.
- * `progress` dipanggil sebelum tiap gambar, dengan urutannya dihitung dari 1.
+ * Menyiapkan satu PDF untuk dikecilkan sampai ukuran tertentu, dalam byte.
+ * Ukuran gambarnya diingat, jadi mencoba ukuran lain untuk file yang sama lebih cepat.
  */
-export async function compressPdf(
-  bytes: Uint8Array,
-  level: Level,
-  encode: Encode,
-  signal: AbortSignal,
-  progress: (nth: number, total: number) => void,
-): Promise<Uint8Array | undefined> {
-  const { dpi, quality } = LEVELS[level];
-  const doc = await loadPdf(bytes);
-  const images = [...imageSizes(doc)];
-  let changed = false;
-  for (const [index, [ref, shown]] of images.entries()) {
-    signal.throwIfAborted();
-    progress(index + 1, images.length);
-    try {
-      changed = (await replaceImage(ref, shown)) || changed;
-    } catch {
-      // Gambar ini tidak bisa dibaca browser, jadi dibiarkan seperti aslinya.
-      signal.throwIfAborted();
+export function createCompressor(bytes: Uint8Array, open: OpenImage): Compress {
+  let prepared: ReturnType<typeof prepare> | undefined;
+  /** Ukuran file di tiap tingkat yang sudah pernah dicoba, urut dari tingkat terkecil. */
+  let known: { position: number; size: number }[] = [];
+
+  async function prepare() {
+    const doc = await loadPdf(bytes);
+    const items: Item[] = [];
+    const sizes = imageSizes(doc);
+    for (const [ref, shown] of sizes) {
+      const stream = doc.context.lookup(ref);
+      if (stream instanceof PDFRawStream) items.push({ ref, stream, shown });
     }
+    // Tanpa `rewrite`, perubahannya bisa ditempelkan di belakang file asli, jadi malah lebih besar.
+    const save = () => doc.save({ rewrite: true, updateFieldAppearances: false });
+    return { doc, items, save, plain: (await save()).length, images: sizes.size > 0 };
   }
-  signal.throwIfAborted();
-  if (!changed) return;
-  // Tanpa `rewrite`, perubahannya bisa ditempelkan di belakang file asli, jadi malah lebih besar.
-  const result = await doc.save({ rewrite: true, updateFieldAppearances: false });
-  signal.throwIfAborted();
-  return result.length < bytes.length * WORTH_FILE ? result : undefined;
 
-  async function replaceImage(ref: PDFRef, shown: { width: number; height: number }): Promise<boolean> {
-    const stream = doc.context.lookup(ref);
-    if (!(stream instanceof PDFRawStream)) return false;
-    const image = readImage(stream);
-    if (!image) return false;
-    const scale = Math.min(1, Math.max((shown.width * dpi) / POINTS / image.width, (shown.height * dpi) / POINTS / image.height));
-    const { width, height } = shrink(Math.round(image.width * scale), Math.round(image.height * scale));
-    const jpeg = await encode(image.source, width, height, quality);
-    if (jpeg.length > stream.contents.length * WORTH) return false;
-
-    const dict = stream.dict.clone(doc.context);
-    dict.set(name('Width'), PDFNumber.of(width));
-    dict.set(name('Height'), PDFNumber.of(height));
-    dict.set(name('Filter'), name('DCTDecode'));
-    dict.delete(name('DecodeParms'));
-    // JPEG hasil browser selalu berisi tiga warna, juga untuk gambar abu-abu.
-    if (image.count === 1) dict.set(name('ColorSpace'), name('DeviceRGB'));
-    doc.context.assign(ref, PDFRawStream.of(dict, jpeg));
-    return true;
+  /** Mengerjakan `use` untuk tiap gambar yang bisa dibaca. Gambar lain dikeluarkan dari daftar. */
+  async function eachImage(
+    items: Item[],
+    signal: AbortSignal,
+    step: (nth: number, total: number) => void,
+    use: (item: Item, count: 1 | 3, encode: (level: { dpi: number; quality: number }) => Promise<{ jpeg: Uint8Array; width: number; height: number }>) => Promise<void>,
+  ) {
+    const all = [...items];
+    for (const [index, item] of all.entries()) {
+      signal.throwIfAborted();
+      step(index + 1, all.length);
+      let opened: Awaited<ReturnType<OpenImage>> | undefined;
+      try {
+        const image = readImage(item.stream);
+        if (!image) throw new Error('Jenis gambar ini dibiarkan');
+        opened = await open(image.source);
+        const { encode } = opened;
+        await use(item, image.count, async ({ dpi, quality }) => {
+          signal.throwIfAborted();
+          const { shown } = item;
+          const scale = Math.min(1, Math.max((shown.width * dpi) / POINTS / image.width, (shown.height * dpi) / POINTS / image.height));
+          const size = shrink(Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale)));
+          return { ...size, jpeg: await encode(size.width, size.height, quality) };
+        });
+      } catch {
+        signal.throwIfAborted();
+        // Tidak bisa dibaca browser, jadi dibiarkan seperti aslinya.
+        items.splice(items.indexOf(item), 1);
+      } finally {
+        opened?.close();
+      }
+    }
+    signal.throwIfAborted();
   }
+
+  async function measure(items: Item[], plain: number, signal: AbortSignal, progress: Progress) {
+    const totals = LEVELS.map(() => plain);
+    await eachImage(items, signal, (...at) => progress('ukur', ...at), async ({ stream }, _, encode) => {
+      const saved = LEVELS.map(() => 0);
+      for (const [index, level] of LEVELS.entries()) {
+        const { jpeg } = await encode(level);
+        // Tingkat di atasnya pasti lebih besar lagi, jadi gambar aslinya yang dipakai.
+        if (jpeg.length > stream.contents.length * WORTH) break;
+        saved[index] = stream.contents.length - jpeg.length;
+      }
+      saved.forEach((amount, index) => (totals[index] -= amount));
+    });
+    known = totals.map((size, position) => ({ position, size }));
+  }
+
+  /** Perkiraan tingkat tertinggi yang masih muat, dari dua tingkat terdekat yang sudah diketahui. */
+  function guess(target: number): number {
+    const above = known.findIndex(({ size }) => size > target);
+    if (above === -1) return known.at(-1)!.position;
+    if (above === 0) return 0;
+    const [low, high] = [known[above - 1], known[above]];
+    const part = Math.log(target / low.size) / Math.log(high.size / low.size);
+    return low.position + (high.position - low.position) * Math.min(0.98, part);
+  }
+
+  return async (target, signal, progress) => {
+    prepared ??= prepare();
+    // Yang gagal, misalnya karena memori penuh, boleh dicoba lagi.
+    prepared.catch(() => (prepared = undefined));
+    const { doc, items, save, plain, images } = await prepared;
+    signal.throwIfAborted();
+    const outcome = (result: Uint8Array | undefined, blurry: boolean): Outcome => {
+      const smaller = result && result.length < bytes.length * WORTH_FILE ? result : undefined;
+      return { bytes: smaller, reached: smaller !== undefined && smaller.length <= target, blurry: smaller !== undefined && blurry, images };
+    };
+    const restore = () => items.forEach(({ ref, stream }) => doc.context.assign(ref, stream));
+    if (plain <= target || !images) {
+      restore();
+      return outcome(await save(), false);
+    }
+    if (known.length === 0) await measure(items, plain, signal, progress);
+
+    let best: { result: Uint8Array; blurry: boolean } | undefined;
+    let position = guess(target * 0.98);
+    for (let tries = 1; ; tries++) {
+      const level = levelAt(position);
+      let blurry = false;
+      restore();
+      await eachImage(items, signal, (...at) => progress('kecilkan', ...at), async ({ ref, stream }, count, encode) => {
+        const { jpeg, width, height } = await encode(level);
+        if (jpeg.length > stream.contents.length * WORTH) return;
+        const dict = stream.dict.clone(doc.context);
+        blurry ||= level.dpi < CLEAR_DPI && width < number(dict, 'Width')!;
+        dict.set(name('Width'), PDFNumber.of(width));
+        dict.set(name('Height'), PDFNumber.of(height));
+        dict.set(name('Filter'), name('DCTDecode'));
+        dict.delete(name('DecodeParms'));
+        // JPEG hasil browser selalu berisi tiga warna, juga untuk gambar abu-abu.
+        if (count === 1) dict.set(name('ColorSpace'), name('DeviceRGB'));
+        doc.context.assign(ref, PDFRawStream.of(dict, jpeg));
+      });
+      const result = await save();
+      signal.throwIfAborted();
+      const fits = result.length <= target;
+      if (position === 0 || (fits && result.length > (best?.result.length ?? 0))) best = { result, blurry };
+      const full = position === LEVELS.length - 1;
+      if (position === 0 || (fits && (full || result.length >= target * CLOSE)) || (tries >= MAX_TRIES && best)) break;
+
+      known = [...known.filter((item) => item.position !== position), { position, size: result.length }].sort((a, b) => a.position - b.position);
+      // Kehabisan percobaan: pakai tingkat di bawahnya yang sudah pasti muat.
+      const sure = known.filter(({ size }) => size <= target).at(-1)?.position ?? 0;
+      position = tries >= MAX_TRIES ? sure : guess(target * 0.96);
+      if (tries > MAX_TRIES) position = 0;
+    }
+    return outcome(best!.result, best!.blurry);
+  };
 }

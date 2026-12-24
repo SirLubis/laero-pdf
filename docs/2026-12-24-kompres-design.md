@@ -28,3 +28,13 @@ Disetujui pemilik proyek pada 24 Desember 2026.
 - Seimbang = 150 dpi, mutu JPEG 0,75. Paling kecil = 110 dpi, mutu 0,65. Dpi dihitung dari ukuran gambar saat tampil di halaman, bukan dari ukuran halamannya.
 - Dibiarkan apa adanya: CMYK, warna indeks, hitam putih 1 bit, JPEG 2000, JBIG2, topeng, dan gambar yang tidak jadi lebih kecil minimal 10%.
 - PDF bertanda tangan digital diberi peringatan.
+
+## Perubahan setelah dicoba pemilik (24 Desember 2026)
+
+Pemilik minta ukuran hasilnya bisa diatur bebas dengan penggeser, seperti di 11zon. Ini menggantikan pilihan Seimbang dan Paling kecil, dan target ukuran tidak lagi termasuk "Bukan tujuan".
+
+- Penggeser menunjukkan ukuran jadinya (KB atau MB), bukan persen, dan angkanya bisa diketik.
+- Hasilnya tidak pernah lebih besar dari angka itu. Mutu gambar dipilih setinggi mungkin yang masih muat.
+- Kalau angkanya terlalu kecil: diberi tahu, dan yang ditawarkan adalah hasil terkecil yang bisa dibuat.
+- Kalau gambarnya jadi di bawah 100 dpi: diberi tahu bahwa gambarnya bisa buram.
+- Cara kerja: tiap gambar diukur sekali pada enam tingkat mutu (50 sampai 300 dpi), lalu dicari tingkat yang pas. Ukurannya diingat, jadi mencoba angka lain lebih cepat.

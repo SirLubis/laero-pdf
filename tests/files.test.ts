@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fileSize, isPdf, isTooLarge, moveItem } from '../src/lib/files';
+import { fileSize, isPdf, isTooLarge, moveItem, parseSize, sliderPosition, sliderSize, splitSize } from '../src/lib/files';
 
 const MB = 1024 * 1024;
 
@@ -33,4 +33,35 @@ test('memindah satu isi daftar tidak mengubah daftar aslinya', () => {
   expect(moveItem(list, 1, 1)).toEqual(['a', 'b', 'c', 'd']);
   expect(moveItem(list, 0, 9)).toEqual(['b', 'c', 'd', 'a']);
   expect(list).toEqual(['a', 'b', 'c', 'd']);
+});
+
+test('ukuran yang diketik dibaca dengan koma maupun titik', () => {
+  expect(parseSize('1,5', 'MB')).toBe(1.5 * 1024 * 1024);
+  expect(parseSize(' 500 ', 'KB')).toBe(500 * 1024);
+  expect(parseSize('0.25', 'MB')).toBe(0.25 * 1024 * 1024);
+  for (const text of ['', '0', '-3', 'dua', '1,2,3', '1e3']) expect(parseSize(text, 'MB')).toBeUndefined();
+});
+
+test('penggeser menghasilkan ukuran bulat, dari kecil sampai hampir sebesar aslinya', () => {
+  const original = 30 * 1024 * 1024;
+  const sizes = Array.from({ length: 101 }, (_, i) => sliderSize(i, original));
+  expect(sizes[0]).toBeLessThan(original * 0.03);
+  expect(sizes[100]).toBeLessThan(original);
+  expect(sizes[100]).toBeGreaterThan(original * 0.9);
+  expect([...sizes].sort((a, b) => a - b)).toEqual(sizes);
+  // Angka di kotaknya persis sama dengan ukuran yang dikejar.
+  for (const size of sizes) {
+    const { text, unit } = splitSize(size);
+    expect(parseSize(text, unit)).toBe(size);
+  }
+  expect(sliderPosition(sizes[40], original)).toBeCloseTo(40, 0);
+  expect(sliderPosition(1, original)).toBe(0);
+  expect(sliderPosition(original * 2, original)).toBe(100);
+});
+
+test('penggeser tetap masuk akal untuk file yang sangat kecil', () => {
+  const sizes = Array.from({ length: 101 }, (_, i) => sliderSize(i, 11_000));
+  expect(sizes[0]).toBeGreaterThan(0);
+  expect(sizes[100]).toBeLessThan(11_000);
+  expect([...sizes].sort((a, b) => a - b)).toEqual(sizes);
 });

@@ -1,36 +1,38 @@
-// Halaman Kompres PDF: pilih tingkatnya, lihat hasilnya, lalu unduh.
-import { compressPdf, type Level } from '../lib/compress';
-import { encodeJpeg } from '../lib/encode';
+// Halaman Kompres PDF: tentukan ukurannya, lihat hasilnya, lalu unduh.
+import { createCompressor, type Compress, type Outcome } from '../lib/compress';
+import { openImage } from '../lib/encode';
 import { downloadBytes, fileSize } from '../lib/files';
 import { isSigned } from '../lib/pdf';
 import { find } from './dom';
 import { onSinglePdf } from './single';
+import { sizePicker } from './size-picker';
 
 const bar = find('aksi');
 const summary = find('ringkasan');
 const failed = find('gagal');
-const choice = find<HTMLFieldSetElement>('tingkat');
 const start = find<HTMLButtonElement>('kompres');
 const cancel = find<HTMLButtonElement>('batal');
 const save = find<HTMLButtonElement>('unduh');
 
-let bytes: Uint8Array;
+let original = 0;
+let compress: Compress;
 let result: Uint8Array | undefined;
 /** Proses yang sedang berjalan. */
 let job: AbortController | undefined;
 
-const level = () => choice.querySelector<HTMLInputElement>(':checked')!.value as Level;
+const picker = sizePicker(() => reset());
 
 function show(message: string) {
   summary.textContent = message;
   bar.classList.toggle('ok', result !== undefined);
-  choice.disabled = job !== undefined;
+  picker.disabled = job !== undefined;
   cancel.hidden = job === undefined;
   start.hidden = job !== undefined || result !== undefined;
+  start.disabled = picker.size === undefined;
   save.hidden = result === undefined;
 }
 
-function reset(message = 'Pilih hasilnya, lalu tekan Kompres.') {
+function reset(message = 'Atur ukurannya, lalu tekan Kompres.') {
   job?.abort();
   job = undefined;
   result = undefined;
@@ -39,13 +41,24 @@ function reset(message = 'Pilih hasilnya, lalu tekan Kompres.') {
 
 onSinglePdf({
   opening: reset,
-  ready(content, doc) {
-    bytes = content;
+  ready(bytes, doc) {
+    original = bytes.length;
+    compress = createCompressor(bytes, openImage);
+    picker.start(original);
     find('tanda').hidden = !isSigned(doc);
+    reset();
   },
 });
 
-choice.addEventListener('change', () => reset());
+function describe({ bytes, reached, blurry, images }: Outcome, target: number): string {
+  if (!images) return 'File ini tidak berisi gambar, jadi sudah ringkas dan tidak perlu dikompres.';
+  if (!bytes) return 'File ini sudah ringkas, jadi tidak bisa dibuat lebih kecil lagi.';
+  const percent = Math.floor((1 - bytes.length / original) * 100);
+  const parts = [`${fileSize(original)} jadi ${fileSize(bytes.length)}, lebih kecil ${percent}%.`];
+  if (!reached) parts.push(`Ini yang paling kecil, belum bisa sampai ${fileSize(target)}.`);
+  if (blurry) parts.push('Gambarnya mungkin buram, jadi periksa dulu hasilnya.');
+  return parts.join(' ');
+}
 
 cancel.addEventListener('click', () => {
   reset('Dibatalkan.');
@@ -53,30 +66,22 @@ cancel.addEventListener('click', () => {
 });
 
 start.addEventListener('click', async () => {
+  const target = picker.size;
+  if (!target) return;
   const mine = (job = new AbortController());
-  const picked = level();
   failed.hidden = true;
   show('Membaca isi PDF…');
   cancel.focus({ preventScroll: true });
   // Beri kesempatan layar menampilkan tulisannya sebelum pekerjaan beratnya mulai.
   await new Promise((resolve) => setTimeout(resolve, 50));
   let message = '';
-  let images = false;
   try {
-    const smaller = await compressPdf(bytes, picked, encodeJpeg, mine.signal, (nth, total) => {
-      images = true;
-      if (job === mine) show(`Gambar ${nth} dari ${total}…`);
+    const outcome = await compress(target, mine.signal, (step, nth, total) => {
+      if (job === mine) show(`${step === 'ukur' ? 'Mengukur' : 'Mengecilkan'} gambar ${nth} dari ${total}…`);
     });
     if (job !== mine) return;
-    result = smaller;
-    if (result) {
-      const percent = Math.floor((1 - result.length / bytes.length) * 100);
-      message = `${fileSize(bytes.length)} jadi ${fileSize(result.length)}, lebih kecil ${percent}%.`;
-    } else if (!images) {
-      message = 'File ini tidak berisi gambar, jadi sudah ringkas dan tidak perlu dikompres.';
-    } else {
-      message = `File ini sudah ringkas, jadi tidak ada yang perlu diunduh.${picked === 'seimbang' ? ' Kamu bisa mencoba Paling kecil.' : ''}`;
-    }
+    result = outcome.images ? outcome.bytes : undefined;
+    message = describe(outcome, target);
   } catch {
     if (job !== mine) return;
     message = 'Belum ada hasil.';
