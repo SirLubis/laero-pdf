@@ -1,0 +1,42 @@
+# LAero PDF
+
+Alat PDF bertema Frutiger Aero yang bekerja langsung di browser: https://sirlubis.github.io/laero-pdf/
+
+**File kamu tidak ke mana-mana.** Semua file diolah di perangkatmu sendiri. Situs ini tidak punya server yang menerima file, akun, iklan, atau pelacak.
+
+## Alatnya
+
+- **Gabung PDF**: satukan beberapa PDF jadi satu file.
+- **Pisah PDF**: ambil halaman yang diperlukan saja.
+- **Atur halaman**: urutkan, putar, atau hapus halaman.
+- **JPG/PNG ke PDF**: ubah foto atau gambar jadi PDF.
+
+PDF yang dikunci kata sandi belum bisa diolah.
+
+## Menjalankan di komputer sendiri
+
+Butuh [Node.js](https://nodejs.org/) versi 22.23.4 atau lebih baru.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm run preview
+```
+
+Lalu buka http://localhost:4321/laero-pdf/. Untuk menjalankan tesnya: `npm test`.
+
+## Susunan folder
+
+| Folder | Isi |
+|---|---|
+| `src/pages` | Satu berkas untuk tiap halaman |
+| `src/scripts` | Yang terjadi saat tombol ditekan atau file dijatuhkan |
+| `src/lib` | Pengolah PDF dan gambar |
+| `src/data` | Daftar alat dan kabar terbaru |
+| `tests` | Tes otomatis |
+| `scripts` | Pembuat latar dan ikon |
+| `docs` | Rancangan, rencana, dan kredit foto |
+
+## Dibuat dengan
+
+[Astro](https://astro.build/), [@cantoo/pdf-lib](https://www.npmjs.com/package/@cantoo/pdf-lib), dan [PDF.js](https://mozilla.github.io/pdf.js/). Fotonya dari Unsplash, daftarnya ada di [docs/kredit-foto.md](docs/kredit-foto.md). Kodenya ditulis dengan bantuan Claude.

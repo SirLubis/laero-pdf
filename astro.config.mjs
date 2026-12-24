@@ -21,6 +21,9 @@ const pdfjsFiles = {
 };
 
 export default defineConfig({
+  // Alamat situsnya: https://sirlubis.github.io/laero-pdf/
+  site: 'https://sirlubis.github.io',
+  base: '/laero-pdf',
   integrations: [pdfjsFiles],
   vite: {
     build: {

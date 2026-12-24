@@ -1,7 +1,7 @@
 # Rancangan: website alat PDF bertema Frutiger Aero
 
-Tanggal: 23 Desember 2026. Status: menunggu persetujuan.
-Nama sementara: **NamaSementara** (opsi nama menyusul).
+Tanggal: 23 Desember 2026. Status: disetujui.
+Nama situs: **LAero PDF** (dipilih pemilik proyek, 24 Desember 2026).
 
 ## 1. Untuk apa
 
