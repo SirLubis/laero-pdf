@@ -31,4 +31,4 @@ export const tools: Tool[] = [
 ];
 
 /** Alat yang halamannya sudah jadi. Ditambah satu per satu selama pengerjaan. */
-export const ready: ToolSlug[] = ['gabung', 'pisah'];
+export const ready: ToolSlug[] = ['gabung', 'pisah', 'atur'];

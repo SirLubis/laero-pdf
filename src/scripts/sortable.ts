@@ -43,3 +43,60 @@ export function makeSortable(list: HTMLElement, grip: string, onDrop: (from: num
     window.addEventListener('pointercancel', end);
   });
 }
+
+/**
+ * Sama, tapi untuk kartu berjajar yang semuanya sama besar, dan khusus tetikus:
+ * di layar sentuh, menyeret kartu dipakai untuk menggulir halaman.
+ */
+export function makeGridSortable(grid: HTMLElement, grip: string, onDrop: (from: number, to: number) => void): void {
+  grid.addEventListener('pointerdown', (start) => {
+    const card = [...grid.children].find((child) => child.contains(start.target as Node));
+    if (!card || !(start.target as Element).closest(grip)) return;
+    if (start.button !== 0 || start.pointerType === 'touch') return;
+    start.preventDefault();
+    const from = [...grid.children].indexOf(card);
+    let { clientX: x, clientY: y } = start;
+    let frame = 0;
+    card.classList.add('dragged');
+
+    const place = () => {
+      // Semua lapisan diperiksa, karena kartu bisa tertutup bilah tombol di bawah layar.
+      const under = document.elementsFromPoint(x, y);
+      const cards = [...grid.children];
+      const to = cards.findIndex((child) => under.includes(child));
+      const now = cards.indexOf(card);
+      if (to < 0 || to === now) return;
+      if (to > now) cards[to].after(card);
+      else cards[to].before(card);
+    };
+    // Dekat tepi atas atau bawah layar, halaman ikut bergulir supaya kartu bisa dibawa jauh.
+    const scroll = () => {
+      const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const step = y < top + 50 ? -14 : y > innerHeight - 110 ? 14 : 0;
+      if (step) {
+        window.scrollBy(0, step);
+        place();
+      }
+      frame = requestAnimationFrame(scroll);
+    };
+    const move = (event: PointerEvent) => {
+      if (event.pointerId !== start.pointerId) return;
+      ({ clientX: x, clientY: y } = event);
+      if (!frame) frame = requestAnimationFrame(scroll);
+      place();
+    };
+    const end = (event: PointerEvent) => {
+      if (event.pointerId !== start.pointerId) return;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      card.classList.remove('dragged');
+      const to = [...grid.children].indexOf(card);
+      if (to !== from) onDrop(from, to);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  });
+}

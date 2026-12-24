@@ -1,0 +1,41 @@
+---
+// Nama file yang sedang dibuka beserta peringatannya. Diisi oleh src/scripts/single.ts.
+// Isi slot tampil di kanan nama file, misalnya tombol tambahan.
+import Icon from './Icon.astro';
+---
+
+<div class="file">
+  <Icon name="berkas" size={48} />
+  <p><strong id="nama"></strong><span id="info"></span></p>
+  <slot />
+</div>
+<p class="warning" id="satu" hidden>Alat ini mengolah satu file sekali jalan, jadi hanya file pertama yang dibuka.</p>
+<p class="warning" id="formulir" hidden>File ini berisi formulir. Isiannya bisa hilang di PDF yang baru, jadi periksa lagi hasilnya.</p>
+<p class="warning" id="besar" hidden>Filenya lebih dari 100 MB. Kamu tetap bisa lanjut, tapi prosesnya bisa lambat, terutama di HP.</p>
+
+<style>
+  .file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .file p {
+    flex: 1 1 8rem;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  strong {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+
+  span {
+    font-size: 1rem;
+  }
+</style>

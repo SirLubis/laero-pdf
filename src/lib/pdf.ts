@@ -1,4 +1,4 @@
-import { EncryptedPDFError, PDFDocument } from '@cantoo/pdf-lib';
+import { degrees, EncryptedPDFError, PDFDocument } from '@cantoo/pdf-lib';
 
 /** Alasan sebuah PDF tidak bisa diolah. */
 export type PdfProblem = 'terkunci' | 'rusak';
@@ -35,6 +35,26 @@ export async function mergePdfs(files: Uint8Array[]): Promise<Uint8Array> {
 
 /** Mengambil halaman tertentu saja. Nomornya mulai dari 0, urutannya dipertahankan. */
 export async function extractPages(bytes: Uint8Array, indices: number[]): Promise<Uint8Array> {
+  return (await copySelected(bytes, indices)).save();
+}
+
+/** Satu halaman hasil: halaman asli ke berapa (mulai dari 0) dan diputar berapa derajat lagi. */
+export interface PagePlan {
+  index: number;
+  rotate: 0 | 90 | 180 | 270;
+}
+
+/** Menyusun ulang halaman. Urutan `plan` = urutan hasil, halaman yang tidak disebut terhapus. */
+export async function organizePdf(bytes: Uint8Array, plan: readonly PagePlan[]): Promise<Uint8Array> {
+  const result = await copySelected(bytes, plan.map(({ index }) => index));
+  result.getPages().forEach((page, i) => {
+    // Halaman bisa sudah berputar dari sananya, jadi putarannya dijumlahkan. +360 karena bisa bernilai minus.
+    page.setRotation(degrees((((page.getRotation().angle + plan[i].rotate) % 360) + 360) % 360));
+  });
+  return result.save();
+}
+
+async function copySelected(bytes: Uint8Array, indices: number[]): Promise<PDFDocument> {
   const doc = await loadPdf(bytes);
   const count = doc.getPageCount();
   if (indices.length === 0) throw new RangeError('Belum ada halaman yang dipilih');
@@ -43,7 +63,7 @@ export async function extractPages(bytes: Uint8Array, indices: number[]): Promis
   }
   const result = await PDFDocument.create();
   for (const page of await result.copyPages(doc, indices)) result.addPage(page);
-  return result.save();
+  return result;
 }
 
 /** Isian formulir bisa hilang saat halaman disalin, jadi pengguna perlu diberi tahu. */

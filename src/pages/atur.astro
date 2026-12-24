@@ -1,0 +1,105 @@
+---
+import DropZone from '../components/DropZone.astro';
+import FileInfo from '../components/FileInfo.astro';
+import Icon from '../components/Icon.astro';
+import PageGrid from '../components/PageGrid.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+import '../styles/alat.css';
+
+const home = pageUrl(import.meta.env.BASE_URL, '');
+---
+
+<Base title="Atur halaman PDF - NamaSementara" page="atur">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="atur" size={32} />Atur halaman</h1>
+      <p class="intro"><a href={home}>← Beranda</a> <span>Ubah urutan halaman, putar yang miring, atau hapus yang tidak perlu.</span></p>
+
+      <DropZone accept=".pdf,application/pdf" label="Seret satu file PDF ke sini" button="Pilih file PDF" />
+
+      <p class="note-box" id="membuka" role="status" hidden></p>
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+
+      <div class="panel" id="kerja" hidden>
+        <FileInfo>
+          <button class="btn" type="button" id="semula" disabled>Kembalikan semula</button>
+        </FileInfo>
+        <p class="tip">Seret gambar halaman untuk memindahkannya, atau pakai tombol di bawahnya.</p>
+        <PageGrid label="Halaman PDF" />
+        <div class="finish stick" id="aksi">
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="urungkan" disabled>Urungkan</button>
+          <button class="btn" type="button" id="unduh" disabled>Unduh PDF</button>
+        </div>
+      </div>
+      <p class="hidden" id="pengumuman" role="status"></p>
+
+      <template id="kartu">
+        <div class="cell">
+          <p class="caption"><span data-nomor></span> <span class="was" data-asal></span></p>
+          <div class="actions">
+            <button type="button" title="Majukan" data-maju><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l8-6v12z"></path></svg></button>
+            <button type="button" title="Mundurkan" data-mundur><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8L5 2v12z"></path></svg></button>
+            <button type="button" title="Putar" data-putar><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 6 6h-2.4A3.6 3.6 0 1 1 8 4.4V7l5-3.7L8 -.4z"></path></svg></button>
+            <button type="button" title="Hapus" class="remove" data-hapus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5l2-2 3 3 3-3 2 2-3 3 3 3-2 2-3-3-3 3-2-2 3-3z"></path></svg></button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/atur';
+</script>
+
+<style>
+  .panel :global(.pages) {
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  }
+
+  .panel :global([data-page]) {
+    cursor: grab;
+    transition: transform 0.2s;
+  }
+
+  .panel :global(.dragged) {
+    border-color: #0a59a3;
+    background: var(--gloss-hover);
+    box-shadow: 0 0 14px rgb(60 190 255 / 0.95);
+  }
+
+  .panel :global(.dragged [data-page]) {
+    cursor: grabbing;
+  }
+
+  .caption {
+    padding: 0.4rem 0;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .was {
+    color: var(--text-soft);
+    font-size: 1rem;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  @media (max-width: 559px) {
+    .panel :global(.pages) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Dua baris selalu disediakan, supaya kartunya tidak naik turun saat nomornya berubah. */
+    .caption {
+      display: grid;
+      align-content: center;
+      min-height: 3.5rem;
+    }
+  }
+</style>
