@@ -1,4 +1,5 @@
 import { degrees, EncryptedPDFError, PDFDocument, PDFName, PDFNumber } from '@cantoo/pdf-lib';
+import { detachPages } from './detach';
 
 /** Alasan sebuah PDF tidak bisa diolah. */
 export type PdfProblem = 'terkunci' | 'rusak';
@@ -61,6 +62,7 @@ async function copySelected(bytes: Uint8Array, indices: number[]): Promise<PDFDo
   if (!indices.every((index) => Number.isInteger(index) && index >= 0 && index < count)) {
     throw new RangeError('Halaman tidak ada di dalam file');
   }
+  detachPages(doc, indices);
   const result = await PDFDocument.create();
   for (const page of await result.copyPages(doc, indices)) result.addPage(page);
   return result;

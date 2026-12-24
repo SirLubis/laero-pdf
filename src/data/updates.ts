@@ -6,6 +6,10 @@ export interface Update {
 
 /** Kabar di beranda, yang terbaru di atas. Isi hanya dengan perubahan yang benar-benar terjadi. */
 export const updates: Update[] = [
+  {
+    date: '2026-12-24',
+    text: 'Perbaikan: halaman yang dibuang lewat Atur halaman dan Pisah PDF bisa masih tersimpan di dalam file hasil. Sekarang benar-benar hilang. Kalau pernah membuang halaman rahasia, buka lagi file hasilnya di Atur halaman lalu unduh ulang.',
+  },
   { date: '2026-12-24', text: 'Alat kesembilan jadi: Tanda tangan. Gambar sendiri atau ambil dari foto, lalu taruh di PDF.' },
   { date: '2026-12-24', text: 'Alat kedelapan jadi: Watermark. Cocok untuk menandai draf atau salinan KTP.' },
   { date: '2026-12-24', text: 'Alat ketujuh jadi: Nomor halaman. Letak, gaya, dan halaman mulainya bisa diatur.' },

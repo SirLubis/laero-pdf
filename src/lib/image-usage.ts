@@ -81,7 +81,7 @@ function readContent(content: string, draw: (name: string, matrix: Matrix) => vo
   }
 }
 
-function text(stream: PDFStream): string {
+export function text(stream: PDFStream): string {
   const bytes = stream instanceof PDFRawStream ? decodePDFRawStream(stream).decode() : stream.getContents();
   return new TextDecoder('latin1').decode(bytes);
 }
