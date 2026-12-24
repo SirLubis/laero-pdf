@@ -360,6 +360,21 @@ const icons = {
       arrow([0.78, -0.42, 0.45], -1),
     ];
   },
+  async nomor() {
+    const badge = async (digit, light, dark) =>
+      skin(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><text x="100" y="150" text-anchor="middle" font-size="142" font-weight="700" fill="#fff" font-family="Segoe UI, Arial, sans-serif">${digit}</text></svg>`,
+        0.4,
+        0.4,
+      );
+    const button = (colour, x) => thing(puff(circle2(0.4), 0.08, 0.11), colour, { at: [x, -0.56, 0.6], turn: [-8, 0, 0], sheen: gel(0.08, 0.4, 0.5) });
+    return [
+      paper(face, { at: [0, 0.16, -0.25], turn: [-6, 0, 0] }),
+      button(await badge(1, '#59c722', '#1f7d05'), -0.84),
+      button(await badge(2, '#2f9bf5', '#0757ac'), 0),
+      button(await badge(3, '#ffa526', '#d96400'), 0.84),
+    ];
+  },
   async berkas() {
     const pdf = await skin(
       page(`${text([[52, 140], [80, 120]])}<rect x="0" y="130" width="300" height="130" fill="url(#m)"/><text x="150" y="226" text-anchor="middle" font-size="92" font-weight="700" fill="#fff" font-family="Segoe UI, Arial, sans-serif">PDF</text>${text([[292, 232], [320, 180]])}`),

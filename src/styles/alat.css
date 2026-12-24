@@ -45,6 +45,30 @@
   clip-path: inset(50%);
 }
 
+/* Kotak isian angka. */
+.field {
+  min-height: 44px;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #5f9fc9;
+  border-radius: 8px;
+  color: var(--text);
+  background: #fff;
+  box-shadow: inset 0 2px 3px rgb(0 60 110 / 0.18);
+  font: inherit;
+}
+
+.field:is(:user-invalid, [aria-invalid='true']) {
+  border-color: #b3261e;
+}
+
+.wrong {
+  color: #8f1d16;
+}
+
+.wrong:empty {
+  display: none;
+}
+
 /* Tombol kecil di tiap file atau halaman. */
 .actions {
   display: flex;

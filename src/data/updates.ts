@@ -6,6 +6,7 @@ export interface Update {
 
 /** Kabar di beranda, yang terbaru di atas. Isi hanya dengan perubahan yang benar-benar terjadi. */
 export const updates: Update[] = [
+  { date: '2026-12-24', text: 'Alat ketujuh jadi: Nomor halaman. Letak, gaya, dan halaman mulainya bisa diatur.' },
   { date: '2026-12-24', text: 'Alat keenam jadi: Kompres PDF. Ukuran hasilnya bisa kamu atur sendiri.' },
   { date: '2026-12-24', text: 'Alat kelima jadi: PDF ke JPG. Pilih halamannya, lalu unduh sebagai gambar.' },
   { date: '2026-12-24', text: 'Sekarang bisa dipakai tanpa internet, setelah situs ini pernah dibuka sekali.' },

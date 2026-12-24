@@ -9,13 +9,14 @@ const running = new WeakMap<HTMLElement, () => void>();
  * Mengisi `container` dengan satu elemen `[data-page="<indeks>"]` per halaman.
  * Halaman baru digambar saat mendekati layar, dan gambarnya dibuang lagi saat sudah jauh,
  * jadi PDF ratusan halaman tidak memenuhi memori HP.
+ * Hasilnya dokumen PDF.js yang dipakai, atau kosong kalau sudah diganti file lain.
  * `wrap` bisa dipakai untuk membungkus tiap halaman, misalnya dengan kotak centang.
  */
 export async function renderThumbnails(
   bytes: Uint8Array,
   container: HTMLElement,
   wrap: (page: HTMLElement, index: number) => HTMLElement = (page) => page,
-): Promise<void> {
+): Promise<PDFDocumentProxy | undefined> {
   running.get(container)?.();
   let stopped = false;
   const task = openDocument(bytes);
@@ -82,6 +83,7 @@ export async function renderThumbnails(
   });
   container.replaceChildren(...pages.map(wrap));
   for (const page of pages) observer.observe(page);
+  return doc;
 }
 
 /** Menggambar satu halaman supaya pas di dalam kotak persegi selebar `size`. */

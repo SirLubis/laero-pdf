@@ -1,0 +1,147 @@
+---
+import Choice from '../components/Choice.astro';
+import DropZone from '../components/DropZone.astro';
+import FileInfo from '../components/FileInfo.astro';
+import Icon from '../components/Icon.astro';
+import PageGrid from '../components/PageGrid.astro';
+import PositionPicker from '../components/PositionPicker.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+import '../styles/alat.css';
+
+const home = pageUrl(import.meta.env.BASE_URL, '');
+---
+
+<Base title="Nomor halaman - LAero PDF" page="nomor">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="nomor" size={32} />Nomor halaman</h1>
+      <p class="intro"><a href={home}>← Beranda</a> <span>Beri nomor di PDF yang sudah jadi, misalnya skripsi atau laporan.</span></p>
+
+      <DropZone accept=".pdf,application/pdf" label="Seret satu file PDF ke sini" button="Pilih file PDF" />
+
+      <p class="note-box" id="membuka" role="status" hidden></p>
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+
+      <div class="panel" id="kerja" hidden>
+        <FileInfo keepsForm />
+        <p class="warning" id="tanda" hidden>File ini ditandatangani secara digital. Tanda tangannya tidak berlaku lagi di file yang baru, jadi simpan juga file aslinya.</p>
+
+        <div class="settings">
+          <PositionPicker />
+          <div class="rest">
+            <Choice legend="Gaya" name="gaya" options={[['angka', '1, 2, 3'], ['romawi', 'i, ii, iii'], ['kata', 'Halaman 1'], ['dari', '1 dari 10']]} />
+            <div class="numbers">
+              <p>
+                <label for="dari">Dari halaman</label> <input class="field" type="number" id="dari" min="1" step="1" required aria-describedby="salah" />
+                <label for="sampai">sampai</label> <input class="field" type="number" id="sampai" min="1" step="1" required aria-describedby="salah" />
+              </p>
+              <p><label for="awal">Mulai dari angka</label> <input class="field" type="number" id="awal" min="1" max="99999" step="1" required aria-describedby="salah" /></p>
+            </div>
+            <p class="wrong" id="salah" role="status"></p>
+            <p>Sampulnya tidak perlu nomor? Isi "Dari halaman" dengan 2.</p>
+            <figure id="contoh">
+              <figcaption></figcaption>
+              <div class="sample"></div>
+            </figure>
+          </div>
+        </div>
+
+        <PageGrid label="Pratinjau semua halaman" />
+        <div class="finish stick" id="aksi">
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="unduh">Unduh PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/nomor';
+</script>
+
+<style>
+  .settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.6rem;
+    margin-top: 0.9rem;
+  }
+
+  .rest {
+    display: grid;
+    flex: 1 1 18rem;
+    align-content: start;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+  }
+
+  .numbers p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+  }
+
+  .numbers label {
+    font-weight: 600;
+  }
+
+  .numbers .field {
+    width: 5rem;
+  }
+
+  figure {
+    min-width: 0;
+    margin: 0;
+  }
+
+  figcaption {
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+
+  .sample {
+    overflow: hidden;
+    border: 1px solid #8fb0cf;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 50 100 / 0.3);
+  }
+
+  .sample :global(canvas) {
+    display: block;
+    width: 100%;
+  }
+
+  /* Penanda letak nomor di pratinjau kecil. Sengaja lebih besar dari aslinya supaya terbaca. */
+  #kerja :global(.spot) {
+    position: absolute;
+    padding: 0 0.35rem;
+    border-radius: 4px;
+    background: #0a59a3;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  #kerja :global(.sheet) {
+    display: block;
+    position: relative;
+  }
+
+  #kerja :global(.caption) {
+    display: block;
+    padding-top: 0.45rem;
+    text-align: center;
+  }
+</style>

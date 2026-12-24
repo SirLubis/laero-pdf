@@ -1,4 +1,4 @@
-export type ToolSlug = 'gabung' | 'pisah' | 'atur' | 'jpg-ke-pdf' | 'pdf-ke-jpg' | 'kompres';
+export type ToolSlug = 'gabung' | 'pisah' | 'atur' | 'jpg-ke-pdf' | 'pdf-ke-jpg' | 'kompres' | 'nomor';
 
 export interface Tool {
   slug: ToolSlug;
@@ -37,5 +37,10 @@ export const tools: Tool[] = [
     slug: 'kompres',
     title: 'Kompres PDF',
     description: 'Kecilkan ukuran PDF yang terlalu besar.',
+  },
+  {
+    slug: 'nomor',
+    title: 'Nomor halaman',
+    description: 'Beri nomor di tiap halaman PDF.',
   },
 ];

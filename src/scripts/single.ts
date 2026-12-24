@@ -1,5 +1,6 @@
 // Alur bersama alat yang mengolah satu PDF: buka file, tampilkan pratinjau, lalu unduh hasilnya.
 import type { PDFDocument } from '@cantoo/pdf-lib';
+import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
 import { downloadBytes, fileSize, isTooLarge } from '../lib/files';
 import { hasForm } from '../lib/pdf';
 import { renderThumbnails } from '../lib/thumbnails';
@@ -28,8 +29,8 @@ interface Steps {
   reset?: () => void;
   /** Membungkus tiap pratinjau, misalnya dengan tombol. Kosongkan kalau alatnya tidak memakai pratinjau. */
   wrap?: (page: HTMLElement, index: number) => HTMLElement;
-  /** Dipanggil setelah semua halaman ada di layar, dengan isi filenya. */
-  ready: (bytes: Uint8Array, doc: PDFDocument) => void;
+  /** Dipanggil setelah semua halaman ada di layar, dengan isi filenya. `preview` hanya ada kalau `wrap` diisi. */
+  ready: (bytes: Uint8Array, doc: PDFDocument, preview: PDFDocumentProxy | undefined) => void;
 }
 
 export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): void {
@@ -60,8 +61,9 @@ export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): vo
     find('satu').hidden = files.length === 1;
     reset?.();
     work.hidden = false;
+    let preview: PDFDocumentProxy | undefined;
     try {
-      if (wrap) await renderThumbnails(opened.bytes, grid, wrap);
+      if (wrap) preview = await renderThumbnails(opened.bytes, grid, wrap);
     } catch {
       if (mine !== turn) return;
       opening.hidden = true;
@@ -72,7 +74,7 @@ export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): vo
     if (mine !== turn) return;
     bytes = opened.bytes;
     opening.hidden = true;
-    ready(opened.bytes, opened.doc);
+    ready(opened.bytes, opened.doc, preview);
     work.scrollIntoView({ block: 'start' });
   });
 }
