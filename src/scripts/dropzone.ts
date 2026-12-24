@@ -3,11 +3,14 @@ export function onFiles(take: (files: File[]) => void): void {
   const zone = document.querySelector<HTMLElement>('#taruh')!;
   const input = zone.querySelector<HTMLInputElement>('input')!;
 
-  input.addEventListener('change', () => {
+  const pick = () => {
     take([...(input.files ?? [])]);
     // Dikosongkan supaya file yang sama bisa dipilih lagi.
     input.value = '';
-  });
+  };
+  input.addEventListener('change', pick);
+  // Di internet lambat, file bisa sudah dipilih sebelum skrip ini selesai dimuat.
+  if (input.files?.length) setTimeout(pick);
 
   // Seluruh halaman menerima file. Tanpa ini, file yang jatuh di luar kotak akan dibuka oleh browser.
   const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;

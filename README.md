@@ -11,7 +11,7 @@ Alat PDF bertema Frutiger Aero yang bekerja langsung di browser: https://sirlubi
 - **Atur halaman**: urutkan, putar, atau hapus halaman.
 - **JPG/PNG ke PDF**: ubah foto atau gambar jadi PDF.
 
-PDF yang dikunci kata sandi belum bisa diolah.
+PDF yang dikunci kata sandi belum bisa diolah. Setelah pernah dibuka sekali, situsnya bisa dipakai tanpa internet.
 
 ## Menjalankan di komputer sendiri
 
@@ -34,7 +34,7 @@ Lalu buka http://localhost:4321/laero-pdf/. Untuk menjalankan tesnya: `npm test`
 | `src/lib` | Pengolah PDF dan gambar |
 | `src/data` | Daftar alat dan kabar terbaru |
 | `tests` | Tes otomatis |
-| `scripts` | Pembuat latar dan ikon |
+| `scripts` | Pembuat latar, ikon, dan daftar berkas untuk mode tanpa internet |
 | `docs` | Rancangan, rencana, dan kredit foto |
 
 ## Dibuat dengan

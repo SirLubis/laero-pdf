@@ -1,5 +1,8 @@
 import { cpSync, rmSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
+import { tanpaInternet } from './scripts/tanpa-internet.mjs';
+
+const base = '/laero-pdf';
 
 /** Menyalin berkas pendukung PDF.js ke dalam situs, supaya tidak perlu diambil dari situs lain. */
 const pdfjsFiles = {
@@ -23,8 +26,8 @@ const pdfjsFiles = {
 export default defineConfig({
   // Alamat situsnya: https://sirlubis.github.io/laero-pdf/
   site: 'https://sirlubis.github.io',
-  base: '/laero-pdf',
-  integrations: [pdfjsFiles],
+  base,
+  integrations: [pdfjsFiles, tanpaInternet(base)],
   vite: {
     build: {
       // Jangan selipkan skrip ke dalam HTML: aturan keamanan (CSP) akan memblokirnya.
