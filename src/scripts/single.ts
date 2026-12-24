@@ -2,10 +2,9 @@
 import { downloadBytes, fileSize, isTooLarge } from '../lib/files';
 import { hasForm } from '../lib/pdf';
 import { renderThumbnails } from '../lib/thumbnails';
+import { find } from './dom';
 import { onFiles } from './dropzone';
 import { openPdf, PROBLEMS } from './open';
-
-export const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const opening = find('membuka');
 const failed = find('gagal');

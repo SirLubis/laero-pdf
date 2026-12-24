@@ -1,0 +1,170 @@
+---
+import DropZone from '../components/DropZone.astro';
+import Icon from '../components/Icon.astro';
+import PageGrid from '../components/PageGrid.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+import '../styles/alat.css';
+
+const home = pageUrl(import.meta.env.BASE_URL, '');
+---
+
+<Base title="JPG/PNG ke PDF - NamaSementara" page="jpg-ke-pdf">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="jpg-ke-pdf" size={32} />JPG/PNG ke PDF</h1>
+      <p class="intro"><a href={home}>← Beranda</a> <span>Ubah foto atau gambar jadi satu PDF. Satu gambar jadi satu halaman.</span></p>
+
+      <DropZone accept=".jpg,.jpeg,.png,image/jpeg,image/png" label="Seret foto atau gambar ke sini" button="Pilih gambar" multiple />
+
+      <p class="note-box" id="membuka" role="status" hidden></p>
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+
+      <div class="panel" id="kerja" hidden>
+        <fieldset>
+          <legend>Ukuran halaman</legend>
+          <label><input type="radio" name="ukuran" value="a4" checked /> Kertas A4</label>
+          <label><input type="radio" name="ukuran" value="gambar" /> Seukuran gambar</label>
+        </fieldset>
+        <p class="warning" id="besar" hidden>Total gambarnya lebih dari 100 MB. Kamu tetap bisa lanjut, tapi prosesnya bisa lambat, terutama di HP.</p>
+        <p class="tip">Seret gambar untuk memindahkannya, atau pakai tombol di bawahnya.</p>
+        <PageGrid label="Gambar yang akan jadi halaman" />
+        <div class="finish stick" id="aksi">
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="unduh" disabled>Unduh PDF</button>
+        </div>
+      </div>
+      <p class="hidden" id="pengumuman" role="status"></p>
+
+      <template id="kartu">
+        <div class="cell">
+          <div class="picture" data-gambar><canvas></canvas></div>
+          <p class="caption"><span data-nomor></span> <span data-nama></span></p>
+          <div class="actions">
+            <button type="button" title="Majukan" data-maju><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l8-6v12z"></path></svg></button>
+            <button type="button" title="Mundurkan" data-mundur><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8L5 2v12z"></path></svg></button>
+            <button type="button" title="Hapus" class="remove" data-hapus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5l2-2 3 3 3-3 2 2-3 3 3 3-2 2-3-3-3 3-2-2 3-3z"></path></svg></button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/jpg-ke-pdf';
+</script>
+
+<style>
+  .error {
+    scroll-margin-block: 1rem;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    margin-right: 0.4rem;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid #8fc1e2;
+    border-radius: 8px;
+    background: var(--gloss-white);
+    cursor: pointer;
+  }
+
+  label:hover,
+  label:has(:checked) {
+    border-color: #3c95cf;
+    background: var(--gloss-hover);
+  }
+
+  label:has(:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  label input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    outline: none;
+    accent-color: #0a59a3;
+  }
+
+  .panel :global(.pages) {
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  }
+
+  .panel :global(.dragged) {
+    border-color: #0a59a3;
+    background: var(--gloss-hover);
+    box-shadow: 0 0 14px rgb(60 190 255 / 0.95);
+  }
+
+  .picture {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    cursor: grab;
+  }
+
+  .panel :global(.dragged) .picture {
+    cursor: grabbing;
+  }
+
+  .picture canvas {
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  .caption {
+    overflow: hidden;
+    padding: 0.4rem 0;
+    font-size: 1rem;
+    line-height: 1.35;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  @media (max-width: 559px) {
+    .panel :global(.pages) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    legend {
+      width: 100%;
+    }
+
+    label {
+      flex: 1 1 auto;
+      padding-inline: 0.6rem;
+    }
+  }
+</style>

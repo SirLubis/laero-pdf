@@ -1,6 +1,7 @@
 // Halaman Pisah PDF: pilih halaman dari pratinjau, lalu unduh sebagai PDF baru.
 import { extractPages } from '../lib/pdf';
-import { find, onSinglePdf, savePdf } from './single';
+import { find } from './dom';
+import { onSinglePdf, savePdf } from './single';
 
 const bar = find('aksi');
 const summary = find('ringkasan');

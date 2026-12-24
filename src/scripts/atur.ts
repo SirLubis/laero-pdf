@@ -1,7 +1,8 @@
 // Halaman Atur: urutkan, putar, dan hapus halaman, lalu unduh hasilnya.
 import { moveItem } from '../lib/files';
 import { organizePdf, type PagePlan } from '../lib/pdf';
-import { find, grid, onSinglePdf, savePdf } from './single';
+import { find } from './dom';
+import { grid, onSinglePdf, savePdf } from './single';
 import { makeGridSortable } from './sortable';
 
 interface Step {

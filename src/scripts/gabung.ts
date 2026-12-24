@@ -1,6 +1,7 @@
 // Halaman Gabung PDF: daftar file, urutannya, lalu penggabungannya.
 import { downloadBytes, fileSize, isTooLarge, moveItem } from '../lib/files';
 import { hasForm, mergePdfs } from '../lib/pdf';
+import { find } from './dom';
 import { onFiles } from './dropzone';
 import { openPdf, PROBLEMS, type Problem } from './open';
 import { makeSortable } from './sortable';
@@ -16,7 +17,6 @@ interface Item {
 const RESULT = 'gabungan.pdf';
 const FORM = 'Berisi formulir. Isiannya bisa hilang setelah digabung, jadi periksa lagi hasilnya.';
 
-const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const work = find('kerja');
 const list = find('daftar');
 const template = find<HTMLTemplateElement>('baris');

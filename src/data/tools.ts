@@ -29,6 +29,3 @@ export const tools: Tool[] = [
     description: 'Ubah foto atau gambar jadi PDF.',
   },
 ];
-
-/** Alat yang halamannya sudah jadi. Ditambah satu per satu selama pengerjaan. */
-export const ready: ToolSlug[] = ['gabung', 'pisah', 'atur'];

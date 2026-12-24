@@ -1,7 +1,7 @@
 ---
 // Menu samping berkelompok. Di HP berubah jadi menu yang dibuka lewat tombol "Menu".
 import type { ToolSlug } from '../data/tools';
-import { ready, tools } from '../data/tools';
+import { tools } from '../data/tools';
 import { pageUrl } from '../lib/url';
 import Icon from './Icon.astro';
 
@@ -21,7 +21,7 @@ const groups = [
       ...tools.map((tool) => ({
         icon: tool.slug,
         label: tool.title,
-        href: ready.includes(tool.slug) ? pageUrl(base, tool.slug) : undefined,
+        href: pageUrl(base, tool.slug),
         active: page === tool.slug,
       })),
     ],
@@ -46,18 +46,10 @@ const groups = [
         <ul>
           {group.items.map((item) => (
             <li>
-              {item.href ? (
-                <a href={item.href} aria-current={item.active ? 'page' : undefined}>
-                  <Icon name={item.icon} size={28} />
-                  {item.label}
-                </a>
-              ) : (
-                <span class="soon">
-                  <Icon name={item.icon} size={28} />
-                  {item.label}
-                  <span class="hint">(segera hadir)</span>
-                </span>
-              )}
+              <a href={item.href} aria-current={item.active ? 'page' : undefined}>
+                <Icon name={item.icon} size={28} />
+                {item.label}
+              </a>
             </li>
           ))}
         </ul>
@@ -114,8 +106,7 @@ const groups = [
     list-style: none;
   }
 
-  a,
-  .soon {
+  a {
     display: flex;
     align-items: center;
     gap: 0.45rem;
@@ -147,22 +138,6 @@ const groups = [
     font-weight: 600;
   }
 
-  /* Alat yang belum jadi: latarnya datar, tanpa tautan. */
-  .soon {
-    border-color: #c3d7e4;
-    background: rgb(255 255 255 / 0.72);
-    color: #4b6275;
-  }
-
-  .hint {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   @media (min-width: 1000px) {
     nav {
       display: block;
@@ -192,19 +167,10 @@ const groups = [
       background: rgb(0 38 78 / 0.5);
     }
 
-    a,
-    .soon {
+    a {
       min-height: 46px;
       padding-inline: 0.7rem;
       font-size: 1.0625rem;
-    }
-
-    .soon .hint {
-      position: static;
-      width: auto;
-      height: auto;
-      margin-left: auto;
-      clip-path: none;
     }
   }
 </style>

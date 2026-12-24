@@ -6,6 +6,7 @@ export interface Update {
 
 /** Kabar di beranda, yang terbaru di atas. Isi hanya dengan perubahan yang benar-benar terjadi. */
 export const updates: Update[] = [
+  { date: '2026-12-24', text: 'Alat keempat jadi: JPG/PNG ke PDF. Foto dari HP otomatis tegak, dan catatan lokasinya ikut dibuang.' },
   { date: '2026-12-24', text: 'Alat ketiga jadi: Atur halaman. Bisa mengurutkan, memutar, dan menghapus halaman.' },
   { date: '2026-12-24', text: 'Alat kedua jadi: Pisah PDF, lengkap dengan gambar tiap halamannya.' },
   { date: '2026-12-24', text: 'Alat pertama jadi: Gabung PDF.' },
