@@ -25,7 +25,7 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
 }
 
 /** Menyimpan hasil ke perangkat lewat unduhan biasa. Tidak ada yang dikirim ke mana pun. */
-export function downloadBytes(bytes: Uint8Array, name: string, type = 'application/pdf'): void {
+export function downloadBytes(bytes: Uint8Array | Blob, name: string, type = 'application/pdf'): void {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
   const link = document.createElement('a');
   link.href = url;

@@ -1,0 +1,55 @@
+---
+import Choice from '../components/Choice.astro';
+import DropZone from '../components/DropZone.astro';
+import FileInfo from '../components/FileInfo.astro';
+import Icon from '../components/Icon.astro';
+import PagePicker from '../components/PagePicker.astro';
+import Base from '../layouts/Base.astro';
+import { pageUrl } from '../lib/url';
+import '../styles/alat.css';
+
+const home = pageUrl(import.meta.env.BASE_URL, '');
+---
+
+<Base title="PDF ke JPG - LAero PDF" page="pdf-ke-jpg">
+  <section class="glass">
+    <div class="glass-in">
+      <h1 class="bar"><Icon name="pdf-ke-jpg" size={32} />PDF ke JPG</h1>
+      <p class="intro"><a href={home}>← Beranda</a> <span>Ubah halaman PDF jadi gambar. Satu halaman jadi satu JPG.</span></p>
+
+      <DropZone accept=".pdf,application/pdf" label="Seret satu file PDF ke sini" button="Pilih file PDF" />
+
+      <p class="note-box" id="membuka" role="status" hidden></p>
+      <div role="alert"><p class="error" id="gagal" hidden></p></div>
+
+      <div class="panel" id="kerja" hidden>
+        <FileInfo keepsForm />
+        <div class="choice">
+          <Choice legend="Ketajaman" name="ketajaman" options={[['biasa', 'Biasa, untuk chat'], ['tajam', 'Tajam, untuk dicetak']]} />
+        </div>
+        <p class="tip">Semua halaman sudah dipilih. Klik halaman yang tidak kamu perlukan untuk melepas centangnya.</p>
+        <PagePicker label="Pilih halaman yang jadi gambar" />
+        <div class="finish stick" id="aksi">
+          <p id="ringkasan" role="status"></p>
+          <button class="btn" type="button" id="semua">Batal semua</button>
+          <button class="btn" type="button" id="unduh" disabled>Unduh JPG</button>
+          <button class="btn" type="button" id="batal" hidden>Batalkan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/pdf-ke-jpg';
+</script>
+
+<style>
+  .choice {
+    margin-top: 0.9rem;
+  }
+
+  .error {
+    scroll-margin-block: 1rem;
+  }
+</style>

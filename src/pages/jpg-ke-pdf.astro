@@ -1,4 +1,5 @@
 ---
+import Choice from '../components/Choice.astro';
 import DropZone from '../components/DropZone.astro';
 import Icon from '../components/Icon.astro';
 import PageGrid from '../components/PageGrid.astro';
@@ -21,11 +22,7 @@ const home = pageUrl(import.meta.env.BASE_URL, '');
       <div role="alert"><p class="error" id="gagal" hidden></p></div>
 
       <div class="panel" id="kerja" hidden>
-        <fieldset>
-          <legend>Ukuran halaman</legend>
-          <label><input type="radio" name="ukuran" value="a4" checked /> Kertas A4</label>
-          <label><input type="radio" name="ukuran" value="gambar" /> Seukuran gambar</label>
-        </fieldset>
+        <Choice legend="Ukuran halaman" name="ukuran" options={[['a4', 'Kertas A4'], ['gambar', 'Seukuran gambar']]} />
         <p class="warning" id="besar" hidden>Total gambarnya lebih dari 100 MB. Kamu tetap bisa lanjut, tapi prosesnya bisa lambat, terutama di HP.</p>
         <p class="tip">Seret gambar untuk memindahkannya, atau pakai tombol di bawahnya.</p>
         <PageGrid label="Gambar yang akan jadi halaman" />
@@ -60,55 +57,6 @@ const home = pageUrl(import.meta.env.BASE_URL, '');
     scroll-margin-block: 1rem;
     overflow-wrap: anywhere;
     white-space: pre-line;
-  }
-
-  fieldset {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.6rem;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  legend {
-    float: left;
-    margin-right: 0.4rem;
-    padding: 0;
-    font-weight: 600;
-  }
-
-  label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.3rem 0.9rem;
-    border: 1px solid #8fc1e2;
-    border-radius: 8px;
-    background: var(--gloss-white);
-    cursor: pointer;
-  }
-
-  label:hover,
-  label:has(:checked) {
-    border-color: #3c95cf;
-    background: var(--gloss-hover);
-  }
-
-  label:has(:focus-visible) {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
-  }
-
-  label input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    outline: none;
-    accent-color: #0a59a3;
   }
 
   .panel :global(.pages) {
@@ -156,15 +104,6 @@ const home = pageUrl(import.meta.env.BASE_URL, '');
   @media (max-width: 559px) {
     .panel :global(.pages) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    legend {
-      width: 100%;
-    }
-
-    label {
-      flex: 1 1 auto;
-      padding-inline: 0.6rem;
     }
   }
 </style>

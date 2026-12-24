@@ -6,6 +6,7 @@ export interface Update {
 
 /** Kabar di beranda, yang terbaru di atas. Isi hanya dengan perubahan yang benar-benar terjadi. */
 export const updates: Update[] = [
+  { date: '2026-12-24', text: 'Alat kelima jadi: PDF ke JPG. Pilih halamannya, lalu unduh sebagai gambar.' },
   { date: '2026-12-24', text: 'Sekarang bisa dipakai tanpa internet, setelah situs ini pernah dibuka sekali.' },
   { date: '2026-12-24', text: 'Situs ini sekarang punya nama: LAero PDF.' },
   { date: '2026-12-24', text: 'Alat keempat jadi: JPG/PNG ke PDF. Foto dari HP otomatis tegak, dan catatan lokasinya ikut dibuang.' },

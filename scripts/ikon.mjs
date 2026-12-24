@@ -279,6 +279,21 @@ const face = await skin(page(title + lines), W, H);
 const paper = (colour, place) => thing(sheetShape, colour, { gloss: 0.75, glow: 0.1, bend: 0.1, ...place });
 const arrowHead = (size) => poly([[-size, 0], [size, 0], [0, size * 1.05]]);
 
+/** Foto pemandangan kecil, digambar sendiri. */
+const PW = 0.92;
+const PH = 0.72;
+const photo = await skin(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="368" height="288"><defs><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b6fd0"/><stop offset="1" stop-color="#c8f0ff"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5e22e"/><stop offset="1" stop-color="#2f8a0c"/></linearGradient></defs><rect width="368" height="288" fill="#fff"/><rect x="22" y="22" width="324" height="244" fill="url(#l)"/><circle cx="92" cy="80" r="30" fill="#fff3a0"/><circle cx="92" cy="80" r="21" fill="#ffd21f"/><ellipse cx="230" cy="86" rx="52" ry="17" fill="#fff"/><ellipse cx="206" cy="76" rx="26" ry="17" fill="#fff"/><path d="M22 214q86-74 170-22t154-26v100H22z" fill="url(#r)"/><path d="M22 236q110-40 190-6t134-10v46H22z" fill="#1f7a08" opacity=".45"/></svg>',
+  PW,
+  PH,
+);
+const pdfFace = await skin(
+  page(`${text([[40, 150, '#8ea6bd'], [68, 130]])}<rect x="0" y="112" width="300" height="112" fill="url(#m)"/><text x="150" y="196" text-anchor="middle" font-size="82" font-weight="700" fill="#fff" font-family="Segoe UI, Arial, sans-serif">PDF</text>${text([[250, 232], [278, 206], [306, 232], [334, 150]])}`),
+  W,
+  H,
+);
+const print = (place) => thing(puff(box2(PW, PH, 0.04), 0.03, 0.03), photo, { glow: 0.05, ...place });
+
 // ---------- Ikon ----------
 const icons = {
   async gabung() {
@@ -323,21 +338,17 @@ const icons = {
     ];
   },
   async 'jpg-ke-pdf'() {
-    const pdf = await skin(
-      page(`${text([[40, 150, '#8ea6bd'], [68, 130]])}<rect x="0" y="112" width="300" height="112" fill="url(#m)"/><text x="150" y="196" text-anchor="middle" font-size="82" font-weight="700" fill="#fff" font-family="Segoe UI, Arial, sans-serif">PDF</text>${text([[250, 232], [278, 206], [306, 232], [334, 150]])}`),
-      W,
-      H,
-    );
-    const w = 0.92;
-    const h = 0.72;
-    const photo = await skin(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="368" height="288"><defs><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b6fd0"/><stop offset="1" stop-color="#c8f0ff"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5e22e"/><stop offset="1" stop-color="#2f8a0c"/></linearGradient></defs><rect width="368" height="288" fill="#fff"/><rect x="22" y="22" width="324" height="244" fill="url(#l)"/><circle cx="92" cy="80" r="30" fill="#fff3a0"/><circle cx="92" cy="80" r="21" fill="#ffd21f"/><ellipse cx="230" cy="86" rx="52" ry="17" fill="#fff"/><ellipse cx="206" cy="76" rx="26" ry="17" fill="#fff"/><path d="M22 214q86-74 170-22t154-26v100H22z" fill="url(#r)"/><path d="M22 236q110-40 190-6t134-10v46H22z" fill="#1f7a08" opacity=".45"/></svg>',
-      w,
-      h,
-    );
     return [
-      paper(pdf, { at: [0.42, 0.24, -0.35], turn: [-6, -14, -8] }),
-      thing(puff(box2(w, h, 0.04), 0.03, 0.03), photo, { at: [-0.32, -0.42, 0.55], turn: [-10, 14, 8], glow: 0.05 }),
+      paper(pdfFace, { at: [0.42, 0.24, -0.35], turn: [-6, -14, -8] }),
+      print({ at: [-0.32, -0.42, 0.55], turn: [-10, 14, 8] }),
+    ];
+  },
+  async 'pdf-ke-jpg'() {
+    const arrow = join(box2(0.17, 0.34, 0.04), (x, y) => arrowHead(0.42)(x, -y - 0.12));
+    return [
+      paper(pdfFace, { at: [-0.46, 0.27, -0.35], turn: [-6, 14, 8] }),
+      print({ at: [0.32, -0.41, 0.5], turn: [-10, -14, -5] }),
+      thing(puff(arrow, 0.06, 0.12), GREEN, { at: [0.74, 0.66, 0.2], turn: [-6, -14, 0], sheen: gel(-0.05, 0.4, 0.6) }),
     ];
   },
   async berkas() {

@@ -2,6 +2,11 @@
 // Nama file yang sedang dibuka beserta peringatannya. Diisi oleh src/scripts/single.ts.
 // Isi slot tampil di kanan nama file, misalnya tombol tambahan.
 import Icon from './Icon.astro';
+
+interface Props {
+  /** Hasil alat ini tetap memuat isian formulir, jadi peringatannya tidak perlu. */
+  keepsForm?: boolean;
+}
 ---
 
 <div class="file">
@@ -10,7 +15,13 @@ import Icon from './Icon.astro';
   <slot />
 </div>
 <p class="warning" id="satu" hidden>Alat ini mengolah satu file sekali jalan, jadi hanya file pertama yang dibuka.</p>
-<p class="warning" id="formulir" hidden>File ini berisi formulir. Isiannya bisa hilang di PDF yang baru, jadi periksa lagi hasilnya.</p>
+{
+  !Astro.props.keepsForm && (
+    <p class="warning" id="formulir" hidden>
+      File ini berisi formulir. Isiannya bisa hilang di PDF yang baru, jadi periksa lagi hasilnya.
+    </p>
+  )
+}
 <p class="warning" id="besar" hidden>Filenya lebih dari 100 MB. Kamu tetap bisa lanjut, tapi prosesnya bisa lambat, terutama di HP.</p>
 
 <style>

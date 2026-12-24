@@ -21,15 +21,17 @@ function fail(text: string) {
 }
 
 interface Steps {
+  /** Dipanggil begitu file baru dipilih, sebelum isinya dibaca. */
+  opening?: () => void;
   /** Dipanggil sebelum pratinjau dibuat: buang sisa file sebelumnya. */
   reset: () => void;
   /** Membungkus tiap pratinjau, misalnya dengan tombol. */
   wrap: (page: HTMLElement, index: number) => HTMLElement;
-  /** Dipanggil setelah semua halaman ada di layar. */
-  ready: () => void;
+  /** Dipanggil setelah semua halaman ada di layar, dengan isi filenya. */
+  ready: (bytes: Uint8Array) => void;
 }
 
-export function onSinglePdf({ reset, wrap, ready }: Steps): void {
+export function onSinglePdf({ opening: started, reset, wrap, ready }: Steps): void {
   onFiles(async (files) => {
     if (files.length === 0) return;
     const mine = ++turn;
@@ -37,6 +39,7 @@ export function onSinglePdf({ reset, wrap, ready }: Steps): void {
     failed.hidden = true;
     work.hidden = true;
     bytes = undefined;
+    started?.();
     opening.textContent = `Membuka ${file.name}…`;
     opening.hidden = false;
 
@@ -50,7 +53,8 @@ export function onSinglePdf({ reset, wrap, ready }: Steps): void {
 
     find('nama').textContent = file.name;
     find('info').textContent = `${opened.doc.getPageCount()} halaman, ${fileSize(file.size)}`;
-    find('formulir').hidden = !hasForm(opened.doc);
+    // Tidak ada di alat yang hasilnya tetap memuat isian formulir.
+    find('formulir')?.toggleAttribute('hidden', !hasForm(opened.doc));
     find('besar').hidden = !isTooLarge([file.size]);
     find('satu').hidden = files.length === 1;
     reset();
@@ -67,7 +71,7 @@ export function onSinglePdf({ reset, wrap, ready }: Steps): void {
     if (mine !== turn) return;
     bytes = opened.bytes;
     opening.hidden = true;
-    ready();
+    ready(opened.bytes);
     work.scrollIntoView({ block: 'start' });
   });
 }

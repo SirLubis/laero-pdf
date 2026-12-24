@@ -1,0 +1,60 @@
+---
+// Pratinjau halaman dengan kotak centang. Isinya dibuat oleh src/scripts/pick.ts.
+import PageGrid from './PageGrid.astro';
+
+interface Props {
+  label: string;
+}
+---
+
+<div class="picker"><PageGrid label={Astro.props.label} /></div>
+
+<style>
+  .picker :global(.cell) {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .picker :global(.cell:hover) {
+    background: var(--gloss-hover);
+  }
+
+  .picker :global(.cell.on) {
+    border-color: #0a59a3;
+    background: var(--gloss-hover);
+    box-shadow:
+      0 0 0 2px #0a59a3,
+      0 0 12px rgb(60 190 255 / 0.9);
+  }
+
+  .picker :global(.cell:focus-within:has(:focus-visible)) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .picker :global(.caption) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding-top: 0.45rem;
+  }
+
+  .picker :global(.caption input) {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #0a59a3;
+  }
+
+  @media (max-width: 559px) {
+    /* Cukup nomornya, supaya tidak patah jadi dua baris. Pembaca layar tetap membaca "Halaman". */
+    .picker :global(.word) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>

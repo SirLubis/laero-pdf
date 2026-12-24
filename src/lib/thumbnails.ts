@@ -1,13 +1,6 @@
 // Pratinjau halaman PDF, digambar oleh PDF.js dari Mozilla.
-// Versi "legacy" dipakai supaya HP dan browser yang agak lama tetap bisa.
-import { getDocument, GlobalWorkerOptions, VerbosityLevel, type PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
-import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
-import { pageUrl } from './url';
-
-GlobalWorkerOptions.workerSrc = workerUrl;
-
-/** Berkas pendukung PDF.js, disalin ke situs sendiri oleh astro.config.mjs. */
-const support = (folder: string) => new URL(pageUrl(import.meta.env.BASE_URL, `pdfjs/${folder}`), location.href).href;
+import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
+import { openDocument } from './pdfjs';
 
 /** Cara menghentikan pratinjau yang sedang tampil di sebuah wadah. */
 const running = new WeakMap<HTMLElement, () => void>();
@@ -25,16 +18,7 @@ export async function renderThumbnails(
 ): Promise<void> {
   running.get(container)?.();
   let stopped = false;
-  const task = getDocument({
-    // Disalin, karena PDF.js mengambil alih data yang diberikan kepadanya.
-    data: bytes.slice(),
-    cMapUrl: support('cmaps'),
-    cMapPacked: true,
-    standardFontDataUrl: support('standard_fonts'),
-    wasmUrl: support('wasm'),
-    iccUrl: support('iccs'),
-    verbosity: VerbosityLevel.ERRORS,
-  });
+  const task = openDocument(bytes);
   let observer: IntersectionObserver | undefined;
   running.set(container, () => {
     stopped = true;

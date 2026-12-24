@@ -2,7 +2,7 @@
 import DropZone from '../components/DropZone.astro';
 import FileInfo from '../components/FileInfo.astro';
 import Icon from '../components/Icon.astro';
-import PageGrid from '../components/PageGrid.astro';
+import PagePicker from '../components/PagePicker.astro';
 import Base from '../layouts/Base.astro';
 import { pageUrl } from '../lib/url';
 import '../styles/alat.css';
@@ -24,7 +24,7 @@ const home = pageUrl(import.meta.env.BASE_URL, '');
       <div class="panel" id="kerja" hidden>
         <FileInfo />
         <p class="tip">Mau ambil banyak halaman berurutan? Klik halaman pertama, lalu tahan Shift dan klik halaman terakhir.</p>
-        <PageGrid label="Pilih halaman" />
+        <PagePicker label="Pilih halaman" />
         <div class="finish stick" id="aksi">
           <p id="ringkasan" role="status"></p>
           <button class="btn" type="button" id="semua">Pilih semua</button>
@@ -38,53 +38,3 @@ const home = pageUrl(import.meta.env.BASE_URL, '');
 <script>
   import '../scripts/pisah';
 </script>
-
-<style>
-  .panel :global(.cell) {
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .panel :global(.cell:hover) {
-    background: var(--gloss-hover);
-  }
-
-  .panel :global(.cell.on) {
-    border-color: #0a59a3;
-    background: var(--gloss-hover);
-    box-shadow:
-      0 0 0 2px #0a59a3,
-      0 0 12px rgb(60 190 255 / 0.9);
-  }
-
-  .panel :global(.cell:focus-within:has(:focus-visible)) {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
-  }
-
-  .panel :global(.caption) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    padding-top: 0.45rem;
-  }
-
-  .panel :global(.caption input) {
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    accent-color: #0a59a3;
-  }
-
-  @media (max-width: 559px) {
-    /* Cukup nomornya, supaya tidak patah jadi dua baris. Pembaca layar tetap membaca "Halaman". */
-    .panel :global(.word) {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-  }
-</style>

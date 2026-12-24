@@ -182,6 +182,11 @@ const questions = [
     list-style: none;
   }
 
+  /* Kalau jumlahnya ganjil, kartu terakhir selebar dua kartu supaya tidak ada ruang kosong. */
+  .tools li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .tool {
     display: flex;
     align-items: center;

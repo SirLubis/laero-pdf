@@ -1,4 +1,4 @@
-export type ToolSlug = 'gabung' | 'pisah' | 'atur' | 'jpg-ke-pdf';
+export type ToolSlug = 'gabung' | 'pisah' | 'atur' | 'jpg-ke-pdf' | 'pdf-ke-jpg';
 
 export interface Tool {
   slug: ToolSlug;
@@ -27,5 +27,10 @@ export const tools: Tool[] = [
     slug: 'jpg-ke-pdf',
     title: 'JPG/PNG ke PDF',
     description: 'Ubah foto atau gambar jadi PDF.',
+  },
+  {
+    slug: 'pdf-ke-jpg',
+    title: 'PDF ke JPG',
+    description: 'Ubah halaman PDF jadi gambar.',
   },
 ];
